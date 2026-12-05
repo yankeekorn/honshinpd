@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="THC Production" />
-  <title>Beverage Production Record & OEE System v7</title>
+  <title>Beverage Production Record & OEE System v7 (Cloud Sync)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -38,6 +38,16 @@
     .brand-tag { font-size: 11px; letter-spacing: 0.06em; color: #fbbf24; font-weight: 700; }
     .app-title { margin: 2px 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
     .app-sub { margin: 0; font-size: 11px; color: #94a3b8; }
+    .sync-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .btn {
@@ -54,9 +64,11 @@
       min-height: 40px;
       text-decoration: none;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-amber { background: #f59e0b; color: #0f172a; }
     .btn-sky { background: #0284c7; color: #ffffff; }
     .btn-green { background: #059669; color: #ffffff; }
+    .btn-indigo { background: #4f46e5; color: #ffffff; }
     .btn-dark { background: #0f172a; color: #ffffff; }
     .btn-rose { background: #e11d48; color: #ffffff; }
     .btn-slate { background: #334155; color: #e2e8f0; }
@@ -186,6 +198,26 @@
     .link-edit { color: #d97706; font-weight: 700; background: none; border: none; cursor: pointer; padding: 4px 6px; }
     .link-del { color: #dc2626; font-weight: 700; background: none; border: none; cursor: pointer; padding: 4px 6px; }
     .truncate-name { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -196,14 +228,18 @@
         <div class="brand-tag">THC 宏全國際集團 • TAIWAN HON CHUAN GROUP</div>
         <h1 class="app-title">PRODUCTION RECORD & OEE SYSTEM</h1>
         <p class="app-sub">MONITOR • MEASURE • IMPROVE | HCIS.B-PRO3.FR.002 rev 00</p>
+        <span id="cloud-status" class="sync-badge">☁️ Cloud Sync: ยังไม่ได้ตั้งค่า URL</span>
       </div>
       <div class="actions">
-        <button class="btn btn-amber" onclick="exportStructuredJSON()">💾 Export โครงสร้าง (JSON)</button>
+        <button class="btn btn-indigo" id="btn-pull-cloud" onclick="syncFromCloud(false)">☁️ ดึงข้อมูลล่าสุด</button>
+        <button class="btn btn-green" id="btn-push-cloud" onclick="syncToCloud(false)">⬆️ ซิงค์ขึ้น Cloud</button>
+        <button class="btn btn-slate" onclick="openSyncSettings()">⚙️ ตั้งค่า Sync</button>
+        <button class="btn btn-amber" onclick="exportStructuredJSON()">💾 JSON</button>
         <label class="btn btn-sky">
-          📂 Import JSON
+          📂 Import
           <input type="file" accept=".json" onchange="importStructuredJSON(event)" style="display:none" />
         </label>
-        <button class="btn btn-green" onclick="exportStructuredCSV()">📊 Export CSV</button>
+        <button class="btn btn-green" onclick="exportStructuredCSV()">📊 CSV</button>
         <button class="btn btn-slate" onclick="resetSampleData()">🔄 รีเซ็ต</button>
       </div>
     </div>
@@ -218,6 +254,29 @@
       </div>
     </nav>
   </header>
+
+  <!-- Cloud Sync Settings Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">⚙️ ตั้งค่าการซิงค์ Google Sheets (Web App URL)</strong>
+        <button class="btn btn-light" style="min-height:32px; padding:4px 10px;" onclick="closeSyncSettings()">✕</button>
+      </div>
+      <div>
+        <label>Google Apps Script Web App URL *</label>
+        <input type="url" id="cloud-url-input" placeholder="https://script.google.com/macros/s/...../exec" />
+        <p class="kpi-sub" style="margin-top:6px;">เมื่อบันทึก URL แล้ว ระบบจะดึงข้อมูลล่าสุดอัตโนมัติตอนเปิดหน้าเว็บ และซิงค์ขึ้น Google Sheets อัตโนมัติทุกครั้งที่เพิ่ม/แก้ไข/ลบรายการ</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="auto-sync-checkbox" style="width:18px; height:18px; min-height:auto;" checked />
+        <label for="auto-sync-checkbox" style="margin:0; cursor:pointer;">ซิงค์ขึ้น Cloud อัตโนมัติทันทีเมื่อบันทึกหรือแก้ไขข้อมูล</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" onclick="closeSyncSettings()">ยกเลิก</button>
+        <button type="button" class="btn btn-dark" onclick="saveSyncSettings()">💾 บันทึกและดึงข้อมูล</button>
+      </div>
+    </div>
+  </div>
 
   <main>
     <!-- ==================== 1. DASHBOARD ==================== -->
@@ -509,6 +568,48 @@
   </main>
 
   <script>
+    // หากต้องการฝัง Web App URL ถาวรในโค้ด ให้ใส่ลิงก์ระหว่างเครื่องหมายคำพูดด้านล่างนี้
+    const DEFAULT_CLOUD_SYNC_URL = "";
+
+    function getCloudUrl() {
+      return (localStorage.getItem('bev_v7_cloud_url') || DEFAULT_CLOUD_SYNC_URL || "").trim();
+    }
+
+    function isAutoSyncEnabled() {
+      const saved = localStorage.getItem('bev_v7_auto_sync');
+      return saved === null ? true : saved === 'true';
+    }
+
+    function updateCloudBadge(text, color = '#38bdf8') {
+      const badge = document.getElementById('cloud-status');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = color;
+    }
+
+    function openSyncSettings() {
+      document.getElementById('cloud-url-input').value = getCloudUrl();
+      document.getElementById('auto-sync-checkbox').checked = isAutoSyncEnabled();
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncSettings() {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    async function saveSyncSettings() {
+      const url = document.getElementById('cloud-url-input').value.trim();
+      const autoSync = document.getElementById('auto-sync-checkbox').checked;
+      localStorage.setItem('bev_v7_cloud_url', url);
+      localStorage.setItem('bev_v7_auto_sync', String(autoSync));
+      closeSyncSettings();
+      if (url) {
+        await syncFromCloud(false);
+      } else {
+        updateCloudBadge('☁️ Cloud Sync: ยังไม่ได้ตั้งค่า URL', '#94a3b8');
+      }
+    }
+
     function getTodayDateString() {
       const now = new Date();
       const y = now.getFullYear();
@@ -571,11 +672,90 @@
     let dtData = JSON.parse(localStorage.getItem('bev_v7_dt')) || JSON.parse(localStorage.getItem('bev_v6_dt')) || [...SAMPLE_DT];
     let rejData = JSON.parse(localStorage.getItem('bev_v7_rej')) || JSON.parse(localStorage.getItem('bev_v6_rej')) || [...SAMPLE_REJ];
 
-    function persist() {
+    function persistLocal() {
       localStorage.setItem('bev_v7_master', JSON.stringify(masterData));
       localStorage.setItem('bev_v7_prod', JSON.stringify(prodData));
       localStorage.setItem('bev_v7_dt', JSON.stringify(dtData));
       localStorage.setItem('bev_v7_rej', JSON.stringify(rejData));
+    }
+
+    function persist(triggerCloud = true) {
+      persistLocal();
+      if (triggerCloud && getCloudUrl() && isAutoSyncEnabled()) {
+        syncToCloud(true);
+      }
+    }
+
+    function getCloudPayload() {
+      return {
+        masterData,
+        prodData,
+        dtData,
+        rejData
+      };
+    }
+
+    async function syncToCloud(silent = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        if (!silent) openSyncSettings();
+        return;
+      }
+      const btn = document.getElementById('btn-push-cloud');
+      if (btn) btn.disabled = true;
+      updateCloudBadge('☁️ กำลังบันทึกขึ้น Google Sheets...', '#fbbf24');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(getCloudPayload())
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Sync failed');
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudBadge(`☁️ ซิงค์ล่าสุด: ${timeStr}`, '#34d399');
+        if (!silent) alert('ซิงค์ข้อมูลขึ้น Google Sheets เรียบร้อยแล้ว');
+      } catch (err) {
+        updateCloudBadge('⚠️ ซิงค์ขึ้น Cloud ไม่สำเร็จ', '#fb7185');
+        if (!silent) alert('ซิงค์ขึ้น Cloud ไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        updateCloudBadge('☁️ Cloud Sync: ยังไม่ได้ตั้งค่า URL', '#94a3b8');
+        if (!silent) openSyncSettings();
+        return;
+      }
+      const btn = document.getElementById('btn-pull-cloud');
+      if (btn) btn.disabled = true;
+      updateCloudBadge('☁️ กำลังดึงข้อมูลล่าสุด...', '#fbbf24');
+      try {
+        const res = await fetch(url);
+        const out = await res.json();
+        if (!out.ok || !out.data) throw new Error(out.error || 'Invalid cloud data');
+
+        if (Array.isArray(out.data.masterData) && out.data.masterData.length > 0) {
+          masterData = out.data.masterData;
+        }
+        if (Array.isArray(out.data.prodData)) prodData = out.data.prodData;
+        if (Array.isArray(out.data.dtData)) dtData = out.data.dtData;
+        if (Array.isArray(out.data.rejData)) rejData = out.data.rejData;
+
+        persistLocal();
+        renderAll();
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudBadge(`☁️ อัปเดตข้อมูลล่าสุด: ${timeStr}`, '#34d399');
+        if (!silent) alert('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
+      } catch (err) {
+        updateCloudBadge('⚠️ ดึงข้อมูลจาก Cloud ไม่สำเร็จ', '#fb7185');
+        if (!silent) alert('ดึงข้อมูลจาก Cloud ไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function resetSampleData() {
@@ -584,7 +764,7 @@
       prodData = [...SAMPLE_PROD];
       dtData = [...SAMPLE_DT];
       rejData = [...SAMPLE_REJ];
-      persist();
+      persist(true);
       cancelEdit('prod'); cancelEdit('dt'); cancelEdit('rej'); cancelEdit('master');
       applyCurrentDates();
       renderAll();
@@ -602,6 +782,12 @@
 
     function findProduct(name) {
       return masterData.find(p => p.name === name) || { btlPerBox: 24, boxPerPallet: 60, speed: 48000 };
+    }
+
+    function getShiftBtlPerBox(date, shift) {
+      const pEntry = prodData.find(x => x.date === date && x.shift === shift);
+      if (!pEntry) return 24;
+      return findProduct(pEntry.product).btlPerBox || 24;
     }
 
     function syncProductSpeed() {
@@ -717,7 +903,7 @@
         remark: document.getElementById('p-remark').value
       };
       prodData = editId ? prodData.map(x => x.id === Number(editId) ? item : x) : [item, ...prodData];
-      persist(); cancelEdit('prod'); renderAll();
+      persist(true); cancelEdit('prod'); renderAll();
     }
 
     function handleSaveDowntime(e) {
@@ -735,7 +921,7 @@
         desc: document.getElementById('d-desc').value
       };
       dtData = editId ? dtData.map(x => x.id === Number(editId) ? item : x) : [item, ...dtData];
-      persist(); cancelEdit('dt'); renderAll();
+      persist(true); cancelEdit('dt'); renderAll();
     }
 
     function handleSaveReject(e) {
@@ -752,7 +938,7 @@
         note: document.getElementById('r-note').value
       };
       rejData = editId ? rejData.map(x => x.id === Number(editId) ? item : x) : [item, ...rejData];
-      persist(); cancelEdit('rej'); renderAll();
+      persist(true); cancelEdit('rej'); renderAll();
     }
 
     function handleSaveMaster(e) {
@@ -778,7 +964,7 @@
       } else {
         masterData = [item, ...masterData];
       }
-      persist(); cancelEdit('master'); renderAll();
+      persist(true); cancelEdit('master'); renderAll();
     }
 
     function delItem(type, id) {
@@ -787,7 +973,7 @@
       if (type === 'dt') dtData = dtData.filter(x => x.id !== id);
       if (type === 'rej') rejData = rejData.filter(x => x.id !== id);
       if (type === 'master') masterData = masterData.filter(x => x.id !== id);
-      persist(); renderAll();
+      persist(true); renderAll();
     }
 
     function renderTables() {
@@ -825,7 +1011,8 @@
       </tr>`).join('');
 
       document.getElementById('rej-rows').innerHTML = rejData.map(r => {
-        const boxEq = r.exclude === 'Yes' ? 0 : (r.qty / 24);
+        const btlPerBox = getShiftBtlPerBox(r.date, r.shift);
+        const boxEq = r.exclude === 'Yes' ? 0 : (r.qty / btlPerBox);
         return `<tr>
           <td style="white-space:nowrap;">${r.date}</td><td><strong>${r.shift}</strong></td><td>${r.type}</td><td>${r.station}</td>
           <td class="num">${r.qty.toLocaleString()}</td>
@@ -1043,7 +1230,10 @@
             return { ...r, bottlesPerBox: meta.btlPerBox, boxesPerPallet: meta.boxPerPallet, actualPallet: Number((r.actual / meta.boxPerPallet).toFixed(4)) };
           }),
           Downtime_Log: dtData,
-          Reject_Log: rejData.map(r => ({ ...r, rejectBoxEq: r.exclude === 'Yes' ? 0 : Number((r.qty / 24).toFixed(4)) })),
+          Reject_Log: rejData.map(r => {
+            const btlPerBox = getShiftBtlPerBox(r.date, r.shift);
+            return { ...r, rejectBoxEq: r.exclude === 'Yes' ? 0 : Number((r.qty / btlPerBox).toFixed(4)) };
+          }),
           Master_Product: masterData
         }
       };
@@ -1071,7 +1261,7 @@
           if (Array.isArray(tbl.Master_Product)) masterData = tbl.Master_Product.map((m, idx) => ({ id: m.id || Date.now() + idx, ...m }));
           if (json.selectedFilter?.date) document.getElementById('filter-date').value = json.selectedFilter.date;
           if (json.selectedFilter?.shift) document.getElementById('filter-shift').value = json.selectedFilter.shift;
-          persist(); renderAll(); alert('นำเข้าข้อมูลเรียบร้อยแล้ว');
+          persist(true); renderAll(); alert('นำเข้าข้อมูลเรียบร้อยแล้ว');
         } catch { alert('ไม่สามารถอ่านไฟล์ JSON ได้'); }
       };
       reader.readAsText(file); event.target.value = '';
@@ -1101,9 +1291,14 @@
         renderDashboard();
       }
     });
-    window.onload = () => {
+    window.onload = async () => {
       applyCurrentDates();
       renderAll();
+      if (getCloudUrl()) {
+        await syncFromCloud(true);
+      } else {
+        updateCloudBadge('☁️ Cloud Sync: กด "ตั้งค่า Sync" เพื่อใส่ URL', '#94a3b8');
+      }
     };
   </script>
 </body>
