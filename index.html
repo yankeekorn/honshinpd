@@ -1,0 +1,3625 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="THC Production" />
+  <title>Beverage Production Record & OEE System v9</title>
+  <!-- SheetJS (XLSX) for styled Excel (.xlsx) Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-tag { font-size: 11px; letter-spacing: 0.06em; color: #fbbf24; font-weight: 700; }
+    .app-title { margin: 2px 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .app-sub { margin: 0; font-size: 11px; color: #94a3b8; }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      line-height: 1;
+      margin-top: 4px;
+      font-size: 11px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-sky { background: #0284c7; color: #ffffff; }
+    .btn-green { background: #059669; color: #ffffff; }
+    .btn-emerald { background: #10b981; color: #0f172a; }
+    .btn-indigo { background: #4f46e5; color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-rose { background: #e11d48; color: #ffffff; }
+    .btn-slate { background: #334155; color: #e2e8f0; }
+    .btn-light { background: #e2e8f0; color: #1e293b; }
+
+    nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 12px;
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      min-height: 44px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      color: #0f172a;
+      font-weight: 800;
+      border-bottom-color: #0f172a;
+      background: #f8fafc;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-3 { grid-column: span 3; }
+    .col-span-4 { grid-column: span 4; }
+
+    @media (max-width: 1024px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1180px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .grid-5, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-span-2, .col-span-3, .col-span-4 { grid-column: span 2; }
+    }
+    @media (max-width: 520px) {
+      .grid-5, .grid-4 { grid-template-columns: 1fr; }
+      .col-span-2, .col-span-3, .col-span-4 { grid-column: span 1; }
+    }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13.5px;
+      min-height: 40px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 700; color: #64748b; }
+    .kpi-val { font-size: 25px; font-weight: 800; margin: 4px 0; color: #0f172a; }
+    .kpi-sub { font-size: 12px; color: #64748b; }
+
+    .oee-box { border-radius: 10px; padding: 12px; text-align: center; border: 1px solid #e2e8f0; }
+    .oee-a { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+    .oee-p { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+    .oee-q { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .oee-t { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .oee-num { font-size: 22px; font-weight: 800; margin: 4px 0; }
+
+    .chart-box {
+      width: 100%;
+      height: 230px;
+      margin-top: 14px;
+      position: relative;
+    }
+    .chart-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .sku-cell {
+      white-space: nowrap !important;
+      min-width: 120px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; white-space: nowrap; }
+    .hidden { display: none !important; }
+    .link-edit { color: #d97706; font-weight: 700; background: none; border: none; cursor: pointer; padding: 4px 6px; }
+    .link-del { color: #dc2626; font-weight: 700; background: none; border: none; cursor: pointer; padding: 4px 6px; }
+    .truncate-name { min-width: 240px; max-width: 400px; white-space: normal; word-break: break-word; line-height: 1.35; }
+
+    .badge-qc {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .badge-rej {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .subtab-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .cat-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    /* ==================== PRINT / PDF STYLES ==================== */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header .actions,
+      nav,
+      form,
+      .no-print,
+      button,
+      .link-edit,
+      .link-del {
+        display: none !important;
+      }
+      header {
+        position: static !important;
+        box-shadow: none !important;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 12px;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+      table {
+        font-size: 11px !important;
+      }
+      th, td {
+        padding: 6px 8px !important;
+      }
+      th:last-child, td:last-child {
+        /* Hide Action columns when printing tables that have Actions */
+      }
+      .hide-on-print {
+        display: none !important;
+      }
+      input, select {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        min-height: auto !important;
+        font-weight: 700 !important;
+        appearance: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand-tag">THC 宏全國際集團 • TAIWAN HON CHUAN GROUP</div>
+        <h1 class="app-title">PRODUCTION RECORD & OEE SYSTEM</h1>
+        <p class="app-sub" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span>MONITOR • MEASURE • IMPROVE |</span>
+          <span id="doc-code-text" style="color:#cbd5e1; font-weight:600;">HCIS.B-PRO3.FR.002 rev 00</span>
+          <button type="button" onclick="editDocCode()" title="Edit Document Code" style="background:#1e293b; color:#fbbf24; border:1px solid #334155; border-radius:5px; padding:1px 7px; font-size:10px; font-weight:700; cursor:pointer;">✏️ Edit</button>
+        </p>
+        <span id="cloud-status" class="sync-badge">☁️ Cloud Sync: URL Not Configured</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-emerald" onclick="exportCurrentTabExcel()" title="Export active tab to styled Excel (.xlsx)">📗 Export Excel</button>
+        <button class="btn btn-rose" onclick="exportCurrentTabPDF()" title="Export active tab to PDF">📄 Export PDF</button>
+        <button class="btn btn-indigo" id="btn-pull-cloud" onclick="syncFromCloud(false)">☁️ Pull</button>
+        <button class="btn btn-green" id="btn-push-cloud" onclick="syncToCloud(false)">⬆️ Push</button>
+        <button class="btn btn-slate" onclick="openSyncSettings()">⚙️ Sync</button>
+        <button class="btn btn-amber" onclick="exportStructuredJSON()">💾 JSON</button>
+        <label class="btn btn-sky" style="margin:0;">
+          📂 Import
+          <input type="file" accept=".json" onchange="importStructuredJSON(event)" style="display:none" />
+        </label>
+        <button class="btn btn-slate" onclick="resetSampleData()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-inner">
+        <button class="tab-btn active" id="btn-dashboard" onclick="openTab('dashboard')">📊 Dashboard & OEE</button>
+        <button class="tab-btn" id="btn-woview" onclick="openTab('woview')">📋 Work Order View</button>
+        <button class="tab-btn" id="btn-woentry" onclick="openTab('woentry')">📝 Work Order Entry</button>
+        <button class="tab-btn" id="btn-production" onclick="openTab('production')">🏭 Production Log</button>
+        <button class="tab-btn" id="btn-downtime" onclick="openTab('downtime')">⏱️ Downtime Log</button>
+        <button class="tab-btn" id="btn-reject" onclick="openTab('reject')">🗑️ Reject Log</button>
+        <button class="tab-btn" id="btn-master" onclick="openTab('master')">📦 Master Products</button>
+        <button class="tab-btn" id="btn-masterdata" onclick="openTab('masterdata')">🗂️ Master Data</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Cloud Sync Settings Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">⚙️ Google Sheets Sync Settings (Web App URL)</strong>
+        <button class="btn btn-light" style="min-height:32px; padding:4px 10px;" onclick="closeSyncSettings()">✕</button>
+      </div>
+      <div>
+        <label>Google Apps Script Web App URL *</label>
+        <input type="url" id="cloud-url-input" placeholder="https://script.google.com/macros/s/...../exec" />
+        <p class="kpi-sub" style="margin-top:6px;">Once saved, the app automatically pulls latest data on load and pushes changes to Google Sheets whenever records are added, updated, or deleted.</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="auto-sync-checkbox" style="width:18px; height:18px; min-height:auto;" checked />
+        <label for="auto-sync-checkbox" style="margin:0; cursor:pointer;">Auto-sync to Cloud immediately on save or delete</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" onclick="closeSyncSettings()">Cancel</button>
+        <button type="button" class="btn btn-dark" onclick="saveSyncSettings()">💾 Save & Pull Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Six Big Loss Category Manager Modal -->
+  <div id="cat-modal" class="modal-backdrop hidden">
+    <div class="modal-card stack" style="max-height:85vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">🏷️ Manage Six Big Loss Categories</strong>
+        <button class="btn btn-light" style="min-height:32px; padding:4px 10px;" onclick="closeCategoryManager()">✕</button>
+      </div>
+      <form onsubmit="handleSaveCategory(event)" style="display:flex; gap:8px; align-items:flex-end;">
+        <input type="hidden" id="cat-edit-idx" value="" />
+        <div style="flex:1;">
+          <label id="cat-input-label">New Category Name *</label>
+          <input type="text" id="cat-name-input" placeholder="e.g., Cleaning / CIP" required />
+        </div>
+        <button type="submit" id="cat-save-btn" class="btn btn-dark">+ Add</button>
+        <button type="button" id="cat-cancel-btn" class="btn btn-light hidden" onclick="cancelCategoryEdit()">Cancel</button>
+      </form>
+      <div id="cat-list-container" class="stack" style="gap:8px; max-height:300px; overflow-y:auto;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #e2e8f0;">
+        <button type="button" class="btn btn-light" onclick="resetCategoriesDefault()">↺ Restore Defaults</button>
+        <button type="button" class="btn btn-dark" onclick="closeCategoryManager()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ==================== 1. DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="stack">
+      <div class="card grid-4" style="align-items: stretch;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label style="margin:0;">DATE (YYYY-MMM-DD)</label>
+            <span id="filter-date-iso" style="font-size:11px; font-weight:800; color:#0284c7; font-variant-numeric:tabular-nums;">-</span>
+          </div>
+          <input type="date" id="filter-date" onchange="renderDashboard()" />
+        </div>
+        <div>
+          <label>SHIFT</label>
+          <select id="filter-shift" onchange="renderDashboard()">
+            <option value="DAY">DAY</option>
+            <option value="NIGHT" selected>NIGHT</option>
+          </select>
+        </div>
+        <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0; display:flex; flex-direction:column; justify-content:center;">
+          <div class="kpi-label">WORK ORDER NO.</div>
+          <div id="dash-wo-val" style="font-weight:800; font-size:15px; margin-top:4px; color:#0f172a; font-variant-numeric:tabular-nums; word-break:break-word;">-</div>
+          <div id="dash-wo-sub" class="kpi-sub">Shift work order</div>
+        </div>
+        <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0; display:flex; flex-direction:column; justify-content:center;">
+          <div class="kpi-label">PRODUCT</div>
+          <div id="dash-prod-title" style="font-weight:800; font-size:13.5px; line-height:1.35; margin-top:3px; color:#0f172a; word-break:break-word;">-</div>
+          <div id="dash-prod-meta" class="kpi-sub" style="margin-top:3px;">-</div>
+        </div>
+      </div>
+
+      <div class="grid-5">
+        <div class="card">
+          <div class="kpi-label">TARGET QTY (BOX)</div>
+          <div class="kpi-val"><span id="stat-target">0</span> <span style="font-size:15px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div class="kpi-sub">Target output</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">ACTUAL FG (BOX)</div>
+          <div class="kpi-val" style="color:#2563eb;"><span id="stat-actual">0</span> <span style="font-size:15px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="stat-pallet" class="kpi-sub">0.00 PALLET</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">ACHIEVEMENT</div>
+          <div id="stat-achieve" class="kpi-val" style="color:#059669;">0.0%</div>
+          <div id="stat-dev" class="kpi-sub">DEV: 0 BOX</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">REJECT (BOX)</div>
+          <div class="kpi-val" style="color:#dc2626;"><span id="stat-reject-box">0.00</span> <span style="font-size:15px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="stat-reject-btl" class="kpi-sub">0 bottles (QC excl.)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">QC SAMPLING</div>
+          <div class="kpi-val" style="color:#0284c7;"><span id="stat-qc-box">0.00</span> <span style="font-size:15px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="stat-qc-btl" class="kpi-sub">0 bottles (QC sample)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <strong style="font-size:16px;">MACHINE PERFORMANCE (OEE)</strong>
+            <span id="stat-minutes" style="font-size:12px; background:#f1f5f9; color:#475569; padding:4px 10px; border-radius:999px;">Plan: 0 | Actual: 0 min</span>
+          </div>
+          <div class="grid-4">
+            <div class="oee-box oee-a">
+              <div style="font-size:12px; font-weight:700;">Availability</div>
+              <div id="val-avail" class="oee-num">0.0%</div>
+              <div id="note-avail" style="font-size:11px;">-</div>
+            </div>
+            <div class="oee-box oee-p">
+              <div style="font-size:12px; font-weight:700;">Performance</div>
+              <div id="val-perf" class="oee-num">0.0%</div>
+              <div id="note-perf" style="font-size:11px;">-</div>
+            </div>
+            <div class="oee-box oee-q">
+              <div style="font-size:12px; font-weight:700;">Quality</div>
+              <div id="val-qual" class="oee-num">0.0%</div>
+              <div id="note-qual" style="font-size:11px;">-</div>
+            </div>
+            <div class="oee-box oee-t">
+              <div style="font-size:12px; font-weight:800;">OEE (A × P × Q)</div>
+              <div id="val-oee" class="oee-num">0.0%</div>
+              <div id="note-loss" style="font-size:11px;">Loss: 0.0%</div>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartOEE"></canvas>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <strong style="font-size:16px; display:block;">SIX BIG LOSSES PARETO CHART</strong>
+              <span class="kpi-sub">Downtime breakdown (min) &amp; cumulative % by equipment / station</span>
+            </div>
+            <span style="font-size:11px; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; padding:3px 8px; border-radius:6px; white-space:nowrap;">Bar: Min | Line: Cum %</span>
+          </div>
+          <div class="chart-box" style="height:265px;">
+            <canvas id="chartDowntimePareto"></canvas>
+          </div>
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; font-size:14px; font-weight:800;">
+            <span>TOTAL DOWNTIME:</span>
+            <span id="stat-total-dt" style="color:#dc2626;">0.0 MIN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:15px;">SIX BIG LOSSES ANALYSIS</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Equipment</th>
+                <th>Station</th>
+                <th>Description</th>
+                <th>Loss Category</th>
+                <th class="num">Downtime (min)</th>
+                <th class="num">% of Total</th>
+                <th class="num">Cumulative %</th>
+              </tr>
+            </thead>
+            <tbody id="dash-losses-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. WORK ORDER VIEW ==================== -->
+    <section id="tab-woview" class="stack hidden">
+      <div class="card grid-4" style="align-items: end;">
+        <div class="col-span-2">
+          <label>SELECT WORK ORDER (เลือกดูใบสั่งผลิต WO No.)</label>
+          <select id="wo-view-select" onchange="renderWorkOrderView()"></select>
+        </div>
+        <div>
+          <label>STATUS</label>
+          <div id="wo-view-status" style="min-height:40px; display:flex; align-items:center; padding:0 12px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; font-weight:800; font-size:13px;">-</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-amber" onclick="editSelectedWorkOrder()">✏️ Edit WO</button>
+          <button type="button" class="btn btn-dark" onclick="openTab('woentry')">+ New WO</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">ORDER QTY (จำนวนสั่งซื้อ)</div>
+          <div class="kpi-val"><span id="wov-order-qty">0</span> <span style="font-size:14px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="wov-dates-sub" class="kpi-sub">Delivery: -</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">PLANNED PRODUCE (จำนวนที่จะผลิต)</div>
+          <div class="kpi-val" style="color:#0f172a;"><span id="wov-plan-qty">0</span> <span style="font-size:14px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="wov-prod-window" class="kpi-sub">Start - End: -</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">PRODUCED FG (ยอดผลิตสะสมจากกะ)</div>
+          <div class="kpi-val" style="color:#2563eb;"><span id="wov-produced-qty">0</span> <span style="font-size:14px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="wov-progress-pct" class="kpi-sub">Progress: 0.0% (0 Shifts)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">REMAINING BALANCE (ยอดคงเหลือต้องผลิต)</div>
+          <div class="kpi-val" id="wov-remain-val" style="color:#d97706;"><span id="wov-remain-qty">0</span> <span style="font-size:14px; font-weight:700; color:#64748b;">BOX</span></div>
+          <div id="wov-remain-sub" class="kpi-sub">Remaining to complete</div>
+        </div>
+      </div>
+
+      <!-- 1. รายละเอียดคำสั่งผลิต -->
+      <div class="card">
+        <div style="font-weight:800; font-size:15px; margin-bottom:12px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
+          1. รายละเอียดคำสั่งผลิต (Work Order Header Details)
+        </div>
+        <div class="grid-4" style="font-size:13px;">
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">วันที่ออกเอกสาร (Issue Date)</div>
+            <div id="wov-issue-date" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">WO No. (เลขที่ใบสั่งงาน)</div>
+            <div id="wov-wo-no" style="font-weight:800; margin-top:4px; color:#0284c7;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">รหัสลูกค้า (Customer)</div>
+            <div id="wov-customer" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">รหัสสินค้า (Product Code)</div>
+            <div id="wov-sku" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div class="col-span-2" style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">ชื่อสินค้า (Product Name)</div>
+            <div id="wov-prod-name" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">สเปคสินค้า (Product Size)</div>
+            <div id="wov-spec" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">วันกำหนดส่งของ (Delivery Date)</div>
+            <div id="wov-delivery-date" style="font-weight:800; margin-top:4px; color:#dc2626;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">จำนวนสั่งซื้อ (กล่อง)</div>
+            <div id="wov-order-detail" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">จำนวนที่จะผลิต (กล่อง)</div>
+            <div id="wov-plan-detail" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">วันที่เริ่มผลิต (Start Date)</div>
+            <div id="wov-start-date" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="kpi-label">วันที่ผลิตเสร็จ (Finish Date)</div>
+            <div id="wov-end-date" style="font-weight:800; margin-top:4px; color:#0f172a;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. รายละเอียดไลน์การผลิต (ไม่มีคอลัมน์ลำดับ ตามข้อ 2) -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:15px;">
+          2. รายละเอียดไลน์การผลิต (Production Line / Process Routing)
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสกระบวนการผลิต (Process Code)</th>
+                <th>ชื่อกระบวนการผลิต (Process Name)</th>
+              </tr>
+            </thead>
+            <tbody id="wov-lines-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. รายละเอียดวัตถุดิบที่ใช้ (ไม่มีคอลัมน์ลำดับ ตามข้อ 2) -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:15px;">
+          3. รายละเอียดวัตถุดิบที่ใช้ (Bill of Materials / Raw &amp; Packaging Materials)
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสวัตถุดิบ</th>
+                <th>ชื่อวัตถุดิบ</th>
+                <th class="num">จำนวน / หน่วย</th>
+                <th>รหัสกระบวนการผลิตที่ใช้งาน</th>
+              </tr>
+            </thead>
+            <tbody id="wov-materials-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. รายการตัดยอดผลิตจริงจากกะการผลิต -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:15px;">4. รายการตัดยอดผลิตจริงจากกะการผลิต (Shift Production Deduction Log)</strong>
+          <span id="wov-deduct-summary" style="font-size:12px; font-weight:700; color:#0284c7;">-</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่ผลิต (Date)</th>
+                <th>กะ (Shift)</th>
+                <th>สินค้า (Product)</th>
+                <th class="num">เป้าหมายกะ (Box)</th>
+                <th class="num">ผลิตได้จริง (Box)</th>
+                <th class="num">ยอดผลิตสะสม (Box)</th>
+                <th class="num">ยอดคงเหลือ (Box)</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="wov-shifts-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All Work Orders Summary -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:15px;">
+          สรุปสถานะคำสั่งผลิตทั้งหมด (All Work Orders Summary)
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>WO No.</th>
+                <th>วันที่ออกเอกสาร</th>
+                <th>ลูกค้า</th>
+                <th>Product Code</th>
+                <th>ชื่อสินค้า</th>
+                <th class="num">สั่งซื้อ (กล่อง)</th>
+                <th class="num">ที่จะผลิต (กล่อง)</th>
+                <th class="num">ผลิตแล้ว (กล่อง)</th>
+                <th class="num">คงเหลือ (กล่อง)</th>
+                <th class="center">กำหนดส่ง</th>
+                <th class="center hide-on-print">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="wov-all-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. WORK ORDER ENTRY ==================== -->
+    <section id="tab-woentry" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <strong id="wo-form-title" style="font-size:16px;">📝 บันทึกข้อมูลใบสั่งผลิต (Create / Edit Work Order)</strong>
+          <button type="button" id="wo-cancel-edit" class="btn btn-light hidden" onclick="cancelEdit('wo')">Cancel Edit</button>
+        </div>
+
+        <form onsubmit="handleSaveWorkOrder(event)" class="stack">
+          <input type="hidden" id="wo-edit-id" />
+
+          <!-- ส่วนที่ 1: รายละเอียดคำสั่งผลิต -->
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="font-weight:800; font-size:14px; color:#0f172a; margin-bottom:12px;">
+              1. รายละเอียดคำสั่งผลิต (Work Order Details)
+            </div>
+            <div class="grid-4">
+              <div>
+                <label>วันที่ออกเอกสาร *</label>
+                <input type="date" id="wo-issue-date" required />
+              </div>
+              <div>
+                <label>WO No. (เลขที่ใบสั่งงาน) *</label>
+                <input type="text" id="wo-no" placeholder="เช่น CA7WO26120003" required />
+              </div>
+              <div>
+                <label>รหัสลูกค้า (Link Customer) *</label>
+                <select id="wo-customer-select" onchange="onWOCustomerChange()" required></select>
+              </div>
+              <div>
+                <label>รหัสสินค้า (Link Product Code) *</label>
+                <select id="wo-sku-select" onchange="onWOSkuChange()" required></select>
+              </div>
+              <div class="col-span-2">
+                <label>ชื่อสินค้า (Link Product Name) *</label>
+                <select id="wo-product-select" onchange="onWOProductChange()" required></select>
+              </div>
+              <div>
+                <label>สเปคสินค้า (Link Product Size)</label>
+                <input type="text" id="wo-spec" readonly style="background:#f1f5f9; font-weight:700;" />
+              </div>
+              <div>
+                <label>จำนวนสั่งซื้อ (กล่อง) *</label>
+                <input type="number" id="wo-order-qty" min="0" step="1" oninput="syncWOPlanQty()" required />
+              </div>
+              <div>
+                <label>จำนวนที่จะผลิต (กล่อง) *</label>
+                <input type="number" id="wo-plan-qty" min="0" step="1" required />
+              </div>
+              <div>
+                <label>วันที่เริ่มผลิต *</label>
+                <input type="date" id="wo-start-date" required />
+              </div>
+              <div>
+                <label>วันที่ผลิตเสร็จ *</label>
+                <input type="date" id="wo-end-date" required />
+              </div>
+              <div>
+                <label>วันกำหนดส่งของ *</label>
+                <input type="date" id="wo-delivery-date" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 2: รายละเอียดไลน์การผลิต (เลือกจาก Master Data) -->
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:14px; color:#0f172a;">2. รายละเอียดไลน์การผลิต (เลือกจาก Master Data)</strong>
+                <span class="kpi-sub" style="display:block;">เลือกรหัสกระบวนการผลิตจากฐานข้อมูล Master Data (สามารถจัดการเพิ่มเติมได้ที่แท็บ Master Data)</span>
+              </div>
+              <button type="button" class="btn btn-sky" style="min-height:34px; padding:4px 12px; font-size:12px;" onclick="addWOLineRow()">+ เพิ่มไลน์การผลิต</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:280px;">เลือกรหัสกระบวนการผลิต (Master Data) *</th>
+                    <th>ชื่อกระบวนการผลิต (Auto Link) *</th>
+                    <th style="width:70px;" class="center">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody id="wo-line-entry-rows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3: รายละเอียดวัตถุดิบที่ใช้ (เลือกจาก Master Data) -->
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:14px; color:#0f172a;">3. รายละเอียดวัตถุดิบที่ใช้ (เลือกจาก Master Data)</strong>
+                <span class="kpi-sub" style="display:block;">เลือกรหัสวัตถุดิบจากฐานข้อมูล Master Data และระบุจำนวน / หน่วยที่ใช้งาน</span>
+              </div>
+              <button type="button" class="btn btn-amber" style="min-height:34px; padding:4px 12px; font-size:12px;" onclick="addWOMaterialRow()">+ เพิ่มรายการวัตถุดิบ</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:230px;">เลือกรหัสวัตถุดิบ (Master Data) *</th>
+                    <th>ชื่อวัตถุดิบ (Auto Link) *</th>
+                    <th style="width:200px;">จำนวน / หน่วย *</th>
+                    <th style="width:210px;">รหัสกระบวนการผลิตที่ใช้งาน *</th>
+                    <th style="width:70px;" class="center">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody id="wo-mat-entry-rows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-light" onclick="cancelEdit('wo')">ล้างฟอร์ม</button>
+            <button type="submit" id="wo-submit-btn" class="btn btn-dark">💾 บันทึก Work Order</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PRODUCTION LOG ==================== -->
+    <section id="tab-production" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong id="prod-form-title" style="font-size:16px;">➕ Add Shift Production Record (Production Log)</strong>
+          <button type="button" id="prod-cancel-edit" class="btn btn-light hidden" onclick="cancelEdit('prod')">Cancel Edit</button>
+        </div>
+        <form onsubmit="handleSaveProduction(event)" class="grid-4">
+          <input type="hidden" id="p-edit-id" />
+          <div>
+            <label>Work Order No.</label>
+            <input type="text" id="p-wo" list="wo-datalist" value="-" onchange="syncProductionFromWO()" placeholder="Select or type WO No." />
+            <datalist id="wo-datalist"></datalist>
+          </div>
+          <div><label>Date *</label><input type="date" id="p-date" required /></div>
+          <div>
+            <label>Shift *</label>
+            <select id="p-shift"><option value="DAY">DAY</option><option value="NIGHT">NIGHT</option></select>
+          </div>
+          <div><label>Product Name *</label><select id="p-product" onchange="syncProductSpeed()" required></select></div>
+          <div><label>Speed (BPH)</label><input type="number" id="p-speed" value="48000" required /></div>
+          <div><label>Planning (Min) *</label><input type="number" id="p-plan" required /></div>
+          <div><label>Actual (Min) *</label><input type="number" id="p-act" required /></div>
+          <div><label>Target FG (Box) *</label><input type="number" id="p-target" required /></div>
+          <div><label>Actual FG (Box) *</label><input type="number" id="p-actual" required /></div>
+          <div class="col-span-2"><label>Remark</label><input type="text" id="p-remark" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" id="prod-submit-btn" class="btn btn-dark" style="width:100%;">+ Save Production Log</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-wrap" style="padding:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Shift</th><th>Work Order No.</th><th>Product Name</th><th class="num">Plan/Act</th>
+              <th class="num">Target</th><th class="num">Actual</th><th class="num">Pallet</th>
+              <th>Remark</th><th class="center hide-on-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="prod-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 5. DOWNTIME LOG ==================== -->
+    <section id="tab-downtime" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong id="dt-form-title" style="font-size:16px;">➕ Add Machine Stoppage Record (Downtime Log)</strong>
+          <button type="button" id="dt-cancel-edit" class="btn btn-light hidden" onclick="cancelEdit('dt')">Cancel Edit</button>
+        </div>
+        <form onsubmit="handleSaveDowntime(event)" class="grid-4">
+          <input type="hidden" id="d-edit-id" />
+          <div><label>Date *</label><input type="date" id="d-date" required /></div>
+          <div>
+            <label>Shift *</label>
+            <select id="d-shift"><option value="DAY">DAY</option><option value="NIGHT">NIGHT</option></select>
+          </div>
+          <div class="col-span-2">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="margin:0;">Six Big Loss Category *</label>
+              <button type="button" onclick="openCategoryManager()" style="background:none; border:none; color:#0284c7; font-size:12px; font-weight:700; cursor:pointer; padding:0;">✏️ Edit Categories</button>
+            </div>
+            <select id="d-cat" required></select>
+          </div>
+          <div>
+            <label>Equipment (Master Data) *</label>
+            <select id="d-equipment" onchange="onDowntimeEquipmentChange()" required></select>
+          </div>
+          <div>
+            <label>Station (Master Data) *</label>
+            <select id="d-station" required></select>
+          </div>
+          <div><label>Start Time</label><input type="time" id="d-start" onchange="autoCalcMin()" /></div>
+          <div><label>End Time</label><input type="time" id="d-end" onchange="autoCalcMin()" /></div>
+          <div><label>Downtime (Min) *</label><input type="number" step="0.1" id="d-min" required /></div>
+          <div class="col-span-2"><label>Problem / Stoppage Description *</label><input type="text" id="d-desc" required /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" id="dt-submit-btn" class="btn btn-rose" style="width:100%;">+ Save Downtime</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-wrap" style="padding:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Shift</th><th>Category</th><th>Equipment</th><th>Station</th>
+              <th>Description</th><th>Time</th><th class="num">Min</th><th class="center hide-on-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dt-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 6. REJECT LOG ==================== -->
+    <section id="tab-reject" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong id="rej-form-title" style="font-size:16px;">➕ Add Reject &amp; Box-Equivalent Calculation (Reject Log)</strong>
+          <button type="button" id="rej-cancel-edit" class="btn btn-light hidden" onclick="cancelEdit('rej')">Cancel Edit</button>
+        </div>
+        <form onsubmit="handleSaveReject(event)" class="grid-4">
+          <input type="hidden" id="r-edit-id" />
+          <div><label>Date *</label><input type="date" id="r-date" required /></div>
+          <div>
+            <label>Shift *</label>
+            <select id="r-shift"><option value="DAY">DAY</option><option value="NIGHT">NIGHT</option></select>
+          </div>
+          <div>
+            <label>Reject Type / Defect (Master Data) *</label>
+            <select id="r-type" onchange="onRejectTypeChange()" required></select>
+          </div>
+          <div>
+            <label>Station / Process (Master Data) *</label>
+            <select id="r-station" required></select>
+          </div>
+          <div><label>Reject Qty (Bottles) *</label><input type="number" id="r-qty" required /></div>
+          <div class="col-span-2"><label>Note</label><input type="text" id="r-note" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" id="rej-submit-btn" class="btn btn-amber" style="width:100%;">+ Save Reject</button>
+          </div>
+        </form>
+        <div id="rej-auto-qc-hint" style="margin-top:8px; font-size:12px; color:#0369a1; font-weight:700;"></div>
+      </div>
+
+      <div class="card table-wrap" style="padding:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Shift</th><th>Reject Type / Defect</th><th>Station</th>
+              <th class="num">Qty (Bottles)</th><th class="num">Reject (Box)</th>
+              <th class="center">Classification</th><th>Note</th><th class="center hide-on-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rej-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 7. MASTER PRODUCTS ==================== -->
+    <section id="tab-master" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong id="master-form-title" style="font-size:16px;">➕ Add Master Product (Master Data: Products)</strong>
+          <button type="button" id="master-cancel-edit" class="btn btn-light hidden" onclick="cancelEdit('master')">Cancel Edit</button>
+        </div>
+        <form onsubmit="handleSaveMaster(event)" class="grid-4">
+          <input type="hidden" id="m-edit-id" />
+          <div><label>Product Code *</label><input type="text" id="m-sku" required /></div>
+          <div>
+            <label>Customer Code *</label>
+            <input type="text" id="m-customer" list="md-customer-datalist" required />
+            <datalist id="md-customer-datalist"></datalist>
+          </div>
+          <div class="col-span-2"><label>Product Name *</label><input type="text" id="m-name" required /></div>
+          <div><label>Bottle Size (ml) *</label><input type="number" id="m-size" required /></div>
+          <div><label>Cap Size *</label><input type="text" id="m-capsize" placeholder="เช่น 2622, 38mm" required /></div>
+          <div><label>Box Packing Pattern *</label><input type="text" id="m-boxpack" placeholder="เช่น 1x24, 4x6" value="1x24" required /></div>
+          <div><label>Bottle / Box *</label><input type="number" id="m-btl" value="24" required /></div>
+          <div><label>Pallet Pattern *</label><input type="text" id="m-pattern" placeholder="เช่น 10x6" required /></div>
+          <div><label>Box / Pallet *</label><input type="number" id="m-boxplt" value="60" required /></div>
+          <div><label>Speed (BPH) *</label><input type="number" id="m-speed" value="48000" required /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" id="master-submit-btn" class="btn btn-dark" style="width:100%;">+ Save Master Product</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:15px;">MASTER DATA: PRODUCTS (All Products)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sku-cell">Product Code</th>
+                <th>Customer Code</th>
+                <th>Product Name</th>
+                <th class="num">Bottle Size (ml)</th>
+                <th class="center">Cap Size</th>
+                <th class="center">Box Packing Pattern</th>
+                <th class="num">Bottle / Box</th>
+                <th class="center">Pallet Pattern</th>
+                <th class="num">Box / Pallet</th>
+                <th class="num">Speed (BPH)</th>
+                <th class="center hide-on-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="master-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. MASTER DATA (CENTRAL DATABASE) ==================== -->
+    <section id="tab-masterdata" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <strong style="font-size:16px;">🗂️ Master Data Management (ฐานข้อมูลหลักของระบบ)</strong>
+            <div class="kpi-sub">เพิ่ม ลบ หรือแก้ไขข้อมูลหลักเพื่อนำไปเลือกใช้งานอัตโนมัติใน Work Order Entry, Downtime Log, Reject Log และ Master Products</div>
+          </div>
+        </div>
+
+        <div class="subtab-bar">
+          <button type="button" class="subtab-btn active" id="md-sub-customers" onclick="openMasterDataSub('customers')">🏢 ลูกค้า (Customers)</button>
+          <button type="button" class="subtab-btn" id="md-sub-lines" onclick="openMasterDataSub('lines')">⚙️ ไลน์การผลิต (Process Lines)</button>
+          <button type="button" class="subtab-btn" id="md-sub-materials" onclick="openMasterDataSub('materials')">🧪 วัตถุดิบ (Materials / BOM)</button>
+          <button type="button" class="subtab-btn" id="md-sub-equipment" onclick="openMasterDataSub('equipment')">🏭 เครื่องจักร / สถานี (Equipment &amp; Station)</button>
+          <button type="button" class="subtab-btn" id="md-sub-rejects" onclick="openMasterDataSub('rejects')">🗑️ ประเภทของเสีย (Reject Types / Defect)</button>
+        </div>
+
+        <!-- 8.1 Customers -->
+        <div id="md-panel-customers" class="stack">
+          <form onsubmit="handleSaveMDCustomer(event)" class="grid-4" style="align-items:end;">
+            <input type="hidden" id="mdc-edit-id" />
+            <div><label>รหัสลูกค้า (Customer Code) *</label><input type="text" id="mdc-code" placeholder="เช่น C1001" required /></div>
+            <div class="col-span-2"><label>ชื่อลูกค้า (Customer Name) *</label><input type="text" id="mdc-name" placeholder="เช่น Ichitan Group PCL." required /></div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="mdc-submit-btn" class="btn btn-dark" style="flex:1;">+ บันทึกลูกค้า</button>
+              <button type="button" id="mdc-cancel-btn" class="btn btn-light hidden" onclick="cancelMDEdit('customers')">ยกเลิก</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสลูกค้า (Customer Code)</th>
+                  <th>ชื่อลูกค้า (Customer Name)</th>
+                  <th class="center hide-on-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="mdc-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8.2 Process Lines -->
+        <div id="md-panel-lines" class="stack hidden">
+          <form onsubmit="handleSaveMDLine(event)" class="grid-4" style="align-items:end;">
+            <input type="hidden" id="mdl-edit-id" />
+            <div><label>รหัสกระบวนการผลิต (Process Code) *</label><input type="text" id="mdl-code" placeholder="เช่น CA7E0201" required /></div>
+            <div class="col-span-2"><label>ชื่อกระบวนการผลิต (Process Name) *</label><input type="text" id="mdl-name" placeholder="เช่น HCHS-โรงบรรจุ-Filling/充填站" required /></div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="mdl-submit-btn" class="btn btn-dark" style="flex:1;">+ บันทึกไลน์ผลิต</button>
+              <button type="button" id="mdl-cancel-btn" class="btn btn-light hidden" onclick="cancelMDEdit('lines')">ยกเลิก</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสกระบวนการผลิต (Process Code)</th>
+                  <th>ชื่อกระบวนการผลิต (Process Name)</th>
+                  <th class="center hide-on-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="mdl-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8.3 Materials -->
+        <div id="md-panel-materials" class="stack hidden">
+          <form onsubmit="handleSaveMDMaterial(event)" class="grid-4" style="align-items:end;">
+            <input type="hidden" id="mdm-edit-id" />
+            <div><label>รหัสวัตถุดิบ (Material Code) *</label><input type="text" id="mdm-code" placeholder="เช่น 3910000042" required /></div>
+            <div class="col-span-2"><label>ชื่อวัตถุดิบ / สเปค (Material Name) *</label><input type="text" id="mdm-name" placeholder="เช่น Organic Green TEA C2 (22 Kg/BAG)" required /></div>
+            <div><label>หน่วยมาตรฐาน (Default Unit)</label><input type="text" id="mdm-unit" placeholder="เช่น KG, PCS, SET" value="KG" /></div>
+            <div class="col-span-4" style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" id="mdm-cancel-btn" class="btn btn-light hidden" onclick="cancelMDEdit('materials')">ยกเลิก</button>
+              <button type="submit" id="mdm-submit-btn" class="btn btn-dark">+ บันทึกวัตถุดิบ</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสวัตถุดิบ (Material Code)</th>
+                  <th>ชื่อวัตถุดิบ (Material Name)</th>
+                  <th>หน่วยมาตรฐาน</th>
+                  <th class="center hide-on-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="mdm-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8.4 Equipment & Station -->
+        <div id="md-panel-equipment" class="stack hidden">
+          <form onsubmit="handleSaveMDEquipment(event)" class="grid-4" style="align-items:end;">
+            <input type="hidden" id="mde-edit-id" />
+            <div><label>ชื่อเครื่องจักร (Equipment) *</label><input type="text" id="mde-equipment" placeholder="เช่น Blowing Sidel, Filling Sidel" required /></div>
+            <div class="col-span-2"><label>สถานี / กระบวนการ (Station) *</label><input type="text" id="mde-station" placeholder="เช่น Blowing Station, Caser Coma Station" required /></div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="mde-submit-btn" class="btn btn-dark" style="flex:1;">+ บันทึกเครื่องจักร/สถานี</button>
+              <button type="button" id="mde-cancel-btn" class="btn btn-light hidden" onclick="cancelMDEdit('equipment')">ยกเลิก</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>เครื่องจักร (Equipment)</th>
+                  <th>สถานี / กระบวนการ (Station)</th>
+                  <th class="center hide-on-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="mde-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8.5 Reject Types / Defect -->
+        <div id="md-panel-rejects" class="stack hidden">
+          <form onsubmit="handleSaveMDRejectType(event)" class="grid-4" style="align-items:end;">
+            <input type="hidden" id="mdr-edit-id" />
+            <div class="col-span-2"><label>ประเภทของเสีย (Reject Type / Defect) *</label><input type="text" id="mdr-type" placeholder="เช่น Preform / Blowing NG หรือ QC Sampling" required /></div>
+            <div><label>สถานีเริ่มต้น (Default Station)</label><input type="text" id="mdr-station" placeholder="เช่น Blowing Station, QC Inspection" /></div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="mdr-submit-btn" class="btn btn-dark" style="flex:1;">+ บันทึกประเภทของเสีย</button>
+              <button type="button" id="mdr-cancel-btn" class="btn btn-light hidden" onclick="cancelMDEdit('rejects')">ยกเลิก</button>
+            </div>
+          </form>
+          <p class="kpi-sub" style="margin:0; color:#0369a1;">* หมายเหตุ: หากเลือกประเภทของเสียที่มีคำว่า <strong>QC Sampling</strong> ในหน้า Reject Log ระบบจะตัดยอดเป็น <strong>Exclude QC Sample (QC Sampling)</strong> ให้อัตโนมัติ</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ประเภทของเสีย (Reject Type / Defect)</th>
+                  <th>สถานีเริ่มต้น (Default Station)</th>
+                  <th class="center">การตัดยอดอัตโนมัติ</th>
+                  <th class="center hide-on-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="mdr-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_CLOUD_SYNC_URL = "";
+
+    const DEFAULT_LOSS_CATEGORIES = [
+      "Equipment Failure / Breakdown",
+      "Set up and Adjustment",
+      "Idling and Minor Stoppages",
+      "Reduced Speed",
+      "Process Defects / Scrap",
+      "Startup / Yield Loss",
+      "Packaging Order"
+    ];
+
+    const DEFAULT_DOC_CODE = "HCIS.B-PRO3.FR.002 rev 00";
+    let docCode = localStorage.getItem('bev_v9_doc_code') || DEFAULT_DOC_CODE;
+    let activeTabName = 'dashboard';
+    let activeMDSubTab = 'customers';
+
+    function renderDocCode() {
+      const el = document.getElementById('doc-code-text');
+      if (el) el.textContent = docCode || DEFAULT_DOC_CODE;
+    }
+
+    function editDocCode() {
+      const next = prompt('แก้ไขหมายเลขเอกสาร HCIS / Document Code:', docCode || DEFAULT_DOC_CODE);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) {
+        alert('กรุณาระบุหมายเลขเอกสาร');
+        return;
+      }
+      docCode = trimmed;
+      localStorage.setItem('bev_v9_doc_code', docCode);
+      renderDocCode();
+      if (getCloudUrl() && isAutoSyncEnabled()) {
+        syncToCloud(true);
+      }
+    }
+
+    function getCloudUrl() {
+      return (localStorage.getItem('bev_v7_cloud_url') || DEFAULT_CLOUD_SYNC_URL || "").trim();
+    }
+
+    function isAutoSyncEnabled() {
+      const saved = localStorage.getItem('bev_v7_auto_sync');
+      return saved === null ? true : saved === 'true';
+    }
+
+    function updateCloudBadge(text, color = '#38bdf8') {
+      const badge = document.getElementById('cloud-status');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = color;
+    }
+
+    function openSyncSettings() {
+      document.getElementById('cloud-url-input').value = getCloudUrl();
+      document.getElementById('auto-sync-checkbox').checked = isAutoSyncEnabled();
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncSettings() {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    async function saveSyncSettings() {
+      const url = document.getElementById('cloud-url-input').value.trim();
+      const autoSync = document.getElementById('auto-sync-checkbox').checked;
+      localStorage.setItem('bev_v7_cloud_url', url);
+      localStorage.setItem('bev_v7_auto_sync', String(autoSync));
+      closeSyncSettings();
+      if (url) {
+        await syncFromCloud(false);
+      } else {
+        updateCloudBadge('☁️ Cloud Sync: URL Not Configured', '#94a3b8');
+      }
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function applyCurrentDates() {
+      const today = getTodayDateString();
+      ['filter-date', 'p-date', 'd-date', 'r-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+    }
+
+    // ==================== SAMPLE MASTER DATA ====================
+    const SAMPLE_MD_CUSTOMERS = [
+      { id: 1, code: "C1001", name: "Ichitan Group PCL." },
+      { id: 2, code: "C1002", name: "G-Bev Co., Ltd." }
+    ];
+
+    const SAMPLE_MD_LINES = [
+      { id: 1, processCode: "CA7E0201", processName: "HCHS-โรงบรรจุ-Filling/充填站" },
+      { id: 2, processCode: "CA7E0101", processName: "HCHS-ห้องเตรียมน้ำเชื่อม-Mixing/調配站" },
+      { id: 3, processCode: "CA7E0301", processName: "HCHS-ไลน์แพ็คบรรจุ-Packaging/包裝站" }
+    ];
+
+    const SAMPLE_MD_MATERIALS = [
+      { id: 1, matCode: "3910000042", matName: "Organic Green TEA C2 (22 Kg/BAG)", unit: "KG" },
+      { id: 2, matCode: "3910000019", matName: "WHITE SUGAR - W100 (50 Kg/BAG)", unit: "KG" },
+      { id: 3, matCode: "3910000017", matName: "FS4270 Fructose Syrup (30,000 Kg/Tanker Car)", unit: "KG" },
+      { id: 4, matCode: "3910000044", matName: "Maltitol Syrup HKML75/75 (125 KG/DRUM)", unit: "KG" },
+      { id: 5, matCode: "3910000043", matName: "Dextrose Monohydrate (25 Kg/BAG)", unit: "KG" },
+      { id: 6, matCode: "3910000018", matName: "Citric acid monohydrate BP93 (25 Kg/BAG)", unit: "KG" },
+      { id: 7, matCode: "3910000014", matName: "(A1310208) GF000162 Litesse I (25 Kg/BAG)", unit: "KG" },
+      { id: 8, matCode: "3910000015", matName: "(A1310002) Lemon Concentrate (For OEM) (24 Kg/DRM)", unit: "KG" },
+      { id: 9, matCode: "3910000012", matName: "(A1210059) Premix GT- Honey Lemon (Hon Shin) Premix 1-7", unit: "SET" },
+      { id: 10, matCode: "3910000013", matName: "(A1110059GT) Honey Lemon Flavour (Hon Shin) Flavour 1-2", unit: "SET" },
+      { id: 11, matCode: "3950000029", matName: "2622 Aseptic Yellow Color CAP Engrave LOGO ICHITAN", unit: "PCS" },
+      { id: 12, matCode: "3950000030", matName: "Label Honey Lemon 420ml. (PET 65% 40 micron) Size: 107±0.5 x 174-1 mm.", unit: "PCS" },
+      { id: 13, matCode: "3950000001", matName: "15.9g Preform in clear color (2622)", unit: "PCS" }
+    ];
+
+    const SAMPLE_MD_EQUIPMENT = [
+      { id: 1, equipment: "AUHT GEA", station: "AUHT GEA Station" },
+      { id: 2, equipment: "Blowing Sidel", station: "Blowing Station" },
+      { id: 3, equipment: "Filling Sidel", station: "Filling & Capper Station" },
+      { id: 4, equipment: "Label machine ESLEEVE", station: "Labeling & Steam Tunnel Station" },
+      { id: 5, equipment: "Divider SAFWU", station: "Divider SAFWU Station" },
+      { id: 6, equipment: "Caser Coma", station: "Caser Coma Station" },
+      { id: 7, equipment: "Palletizer", station: "Palletizer Station" },
+      { id: 8, equipment: "Utility / Boiler / Air", station: "Utility System" }
+    ];
+
+    const SAMPLE_MD_REJECT_TYPES = [
+      { id: 1, type: "QC Sampling", defaultStation: "QC Inspection" },
+      { id: 2, type: "Preform / Blowing NG", defaultStation: "Blowing Station" },
+      { id: 3, type: "Fallen Bottle / Capper NG", defaultStation: "Filling & Capper Station" },
+      { id: 4, type: "Sleeve Shrink Wrinkle", defaultStation: "Labeling & Steam Tunnel Station" },
+      { id: 5, type: "Date Code / Inkjet NG", defaultStation: "Labeling & Steam Tunnel Station" },
+      { id: 6, type: "Carton / Caser Jam NG", defaultStation: "Caser Coma Station" }
+    ];
+
+    const SAMPLE_MASTER = [
+      { id: 1, sku: "IC-ICT-TH-420", customer: "C1001", name: "ICHITAN Green Tea Honey Lemon Flavored - 420ml/2622", size: 420, capSize: "2622", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 },
+      { id: 2, sku: "IC-ICT-TO-420", customer: "C1001", name: "ICHITAN Green Tea Original Flavored - 420ml/2622", size: 420, capSize: "2622", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 },
+      { id: 3, sku: "IC-ICT-TG-420", customer: "C1001", name: "ICHITAN Green Tea Genmai Flavored - 420ml/2622", size: 420, capSize: "2622", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 },
+      { id: 4, sku: "IC-ICT-TH-500", customer: "C1001", name: "ICHITAN Green Tea Honey Lemon Flavored - 500ml/38mm", size: 500, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x6", boxPerPallet: 54, speed: 48000 },
+      { id: 5, sku: "IC-ICT-TO-500", customer: "C1001", name: "ICHITAN Green Tea Genmai Flavored - 500ml/38mm", size: 500, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x6", boxPerPallet: 54, speed: 48000 },
+      { id: 6, sku: "IC-ICT-TG-500", customer: "C1001", name: "ICHITAN Green Tea Original Flavored - 500ml/38mm", size: 500, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x6", boxPerPallet: 54, speed: 48000 },
+      { id: 7, sku: "IC-ICT-CH-500", customer: "C1001", name: "ICHITAN Green Tea with Chrysanthemum and Honey - 500ml/38mm", size: 500, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x6", boxPerPallet: 54, speed: 48000 },
+      { id: 8, sku: "GB-IF-CH-350", customer: "C1002", name: "IF Chrysanthemum Drink 0% - 350ml/38mm", size: 350, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 },
+      { id: 9, sku: "GB-IF-PD-350", customer: "C1002", name: "IF Jasmine Pandan Drink 0% - 350ml/38mm", size: 350, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 },
+      { id: 10, sku: "GB-VA-HL-480", customer: "C1002", name: "VITADAY Vitamin C 250mg (Honey Lemon Flavored Dietary Supplement Product) - 480ml/38mm", size: 480, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x7", boxPerPallet: 63, speed: 48000 },
+      { id: 11, sku: "GB-VA-PC-480", customer: "C1002", name: "VITADAY Vitamin C 250mg (Peach Flavored Dietary Supplement Product) - 480ml/38mm", size: 480, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x7", boxPerPallet: 63, speed: 48000 },
+      { id: 12, sku: "GB-VA-KH-480", customer: "C1002", name: "VITADAY Vitamin C 1,000mg (Kyoho Grape Flavored Dietary Supplement Product) - 480ml/38mm", size: 480, capSize: "38mm", boxPackPattern: "1x24", btlPerBox: 24, pattern: "9x7", boxPerPallet: 63, speed: 48000 },
+      { id: 13, sku: "3950000031", customer: "C1001", name: "Ichitan 2622 420ml Green Tea Honey Lemon Flavoured", size: 420, capSize: "2622", boxPackPattern: "1x24", btlPerBox: 24, pattern: "10x6", boxPerPallet: 60, speed: 48000 }
+    ];
+
+    const SAMPLE_PROD = [
+      { id: 1, wo: "CA7WO26120003", date: "2026-10-15", shift: "DAY", product: "ICHITAN Green Tea Honey Lemon Flavored - 420ml/2622", speed: 48000, planMin: 704, actMin: 694, target: 19500, actual: 16224, remark: "Done start production at 10:15" },
+      { id: 2, wo: "CA7WO26120003", date: "2026-10-15", shift: "NIGHT", product: "ICHITAN Green Tea Honey Lemon Flavored - 420ml/2622", speed: 48000, planMin: 720, actMin: 820, target: 20000, actual: 20060, remark: "Normal operation, smooth startup" },
+      { id: 3, wo: "-", date: "2026-10-16", shift: "DAY", product: "ICHITAN Green Tea Genmai Flavored - 420ml/2622", speed: 48000, planMin: 720, actMin: 650, target: 18000, actual: 17280, remark: "CIP completed before shift start" },
+      { id: 4, wo: "-", date: "2026-10-16", shift: "NIGHT", product: "ICHITAN Green Tea Genmai Flavored - 420ml/2622", speed: 48000, planMin: 680, actMin: 700, target: 18500, actual: 16800, remark: "Changeover from Chocolate 300ml" }
+    ];
+
+    const SAMPLE_DT = [
+      { id: 1, date: "2026-10-15", shift: "NIGHT", category: "Set up and Adjustment", equipment: "Caser Coma", station: "Caser Coma Station", desc: "Setting infeed bottle caser", min: 17, start: "11:20", end: "11:37" },
+      { id: 2, date: "2026-10-15", shift: "NIGHT", category: "Set up and Adjustment", equipment: "Label machine ESLEEVE", station: "Labeling & Steam Tunnel Station", desc: "Esleeve setting steam tunnel", min: 10, start: "13:10", end: "13:20" },
+      { id: 3, date: "2026-10-15", shift: "NIGHT", category: "Idling and Minor Stoppages", equipment: "Divider SAFWU", station: "Divider SAFWU Station", desc: "Fallen bottle at divider safwu", min: 7, start: "14:45", end: "14:52" },
+      { id: 4, date: "2026-10-15", shift: "DAY", category: "Idling and Minor Stoppages", equipment: "AUHT GEA", station: "AUHT GEA Station", desc: "Wait AUHT Sending product", min: 41, start: "10:15", end: "10:56" },
+      { id: 5, date: "2026-10-15", shift: "DAY", category: "Packaging Order", equipment: "Blowing Sidel", station: "Blowing Station", desc: "Blowing Alarm HPC Drop", min: 11, start: "12:05", end: "12:16" }
+    ];
+
+    const SAMPLE_REJ = [
+      { id: 1, date: "2026-10-15", shift: "DAY", type: "Preform / Blowing NG", station: "Blowing Station", qty: 520, exclude: "No", note: "Startup pressure drop" },
+      { id: 2, date: "2026-10-15", shift: "NIGHT", type: "Fallen Bottle / Capper NG", station: "Filling & Capper Station", qty: 610, exclude: "No", note: "Outfeed conveyor sensor jam" },
+      { id: 3, date: "2026-10-15", shift: "NIGHT", type: "QC Sampling", station: "QC Inspection", qty: 48, exclude: "Yes", note: "Auto-excluded QC Sampling" },
+      { id: 4, date: "2026-10-16", shift: "DAY", type: "Sleeve Shrink Wrinkle", station: "Labeling & Steam Tunnel Station", qty: 272, exclude: "No", note: "Steam tunnel temp tuning" }
+    ];
+
+    const SAMPLE_WO = [
+      {
+        id: 101,
+        issueDate: "2026-12-11",
+        woNo: "CA7WO26120003",
+        customer: "C1001",
+        sku: "3950000031",
+        productName: "Ichitan 2622 420ml Green Tea Honey Lemon Flavoured",
+        spec: "420 ml (Cap 2622)",
+        orderQty: 130000,
+        planQty: 130000,
+        startDate: "2026-12-14",
+        endDate: "2026-12-19",
+        deliveryDate: "2026-12-28",
+        lines: [
+          { processCode: "CA7E0201", processName: "HCHS-โรงบรรจุ-Filling/充填站" }
+        ],
+        materials: [
+          { matCode: "3910000042", matName: "Organic Green TEA C2 (22 Kg/BAG)", qtyUnit: "6,106.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000019", matName: "WHITE SUGAR - W100 (50 Kg/BAG)", qtyUnit: "36,170.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000017", matName: "FS4270 Fructose Syrup (30,000 Kg/Tanker Car)", qtyUnit: "46,130.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000044", matName: "Maltitol Syrup HKML75/75 (125 KG/DRUM)", qtyUnit: "8,191.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000043", matName: "Dextrose Monohydrate (25 Kg/BAG)", qtyUnit: "1,639.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000018", matName: "Citric acid monohydrate BP93 (25 Kg/BAG)", qtyUnit: "1,246.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000014", matName: "(A1310208) GF000162 Litesse I (25 Kg/BAG)", qtyUnit: "1,639.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000015", matName: "(A1310002) Lemon Concentrate (For OEM) (24 Kg/DRM)", qtyUnit: "14.00 KG", processCode: "CA7E0201" },
+          { matCode: "3910000012", matName: "(A1210059) Premix GT- Honey Lemon (Hon Shin) Premix 1-7", qtyUnit: "1,781.00 SET", processCode: "CA7E0201" },
+          { matCode: "3910000013", matName: "(A1110059GT) Honey Lemon Flavour (Hon Shin) Flavour 1-2", qtyUnit: "2,274.00 SET", processCode: "CA7E0201" },
+          { matCode: "3950000029", matName: "2622 Aseptic Yellow Color CAP Engrave LOGO ICHITAN", qtyUnit: "3,120,000 PCS", processCode: "CA7E0201" },
+          { matCode: "3950000030", matName: "Label Honey Lemon 420ml. (PET 65% 40 micron) Size: 107±0.5 x 174-1 mm.", qtyUnit: "3,120,000 PCS", processCode: "CA7E0201" },
+          { matCode: "3950000001", matName: "15.9g Preform in clear color (2622)", qtyUnit: "3,120,000 PCS", processCode: "CA7E0201" }
+        ]
+      }
+    ];
+
+    // ==================== STATE INITIALIZATION ====================
+    let lossCategories = JSON.parse(localStorage.getItem('bev_v9_loss_cats')) || [...DEFAULT_LOSS_CATEGORIES];
+    let masterData = JSON.parse(localStorage.getItem('bev_v9_master')) || SAMPLE_MASTER.map(x => ({ ...x }));
+    let prodData = JSON.parse(localStorage.getItem('bev_v9_prod')) || [...SAMPLE_PROD];
+    let dtData = JSON.parse(localStorage.getItem('bev_v9_dt')) || [...SAMPLE_DT];
+    let rejData = JSON.parse(localStorage.getItem('bev_v9_rej')) || [...SAMPLE_REJ];
+    let woData = JSON.parse(localStorage.getItem('bev_v9_wo')) || SAMPLE_WO.map(x => JSON.parse(JSON.stringify(x)));
+
+    let mdCustomers = JSON.parse(localStorage.getItem('bev_v9_md_customers')) || SAMPLE_MD_CUSTOMERS.map(x => ({ ...x }));
+    let mdLines = JSON.parse(localStorage.getItem('bev_v9_md_lines')) || SAMPLE_MD_LINES.map(x => ({ ...x }));
+    let mdMaterials = JSON.parse(localStorage.getItem('bev_v9_md_materials')) || SAMPLE_MD_MATERIALS.map(x => ({ ...x }));
+    let mdEquipment = JSON.parse(localStorage.getItem('bev_v9_md_equipment')) || SAMPLE_MD_EQUIPMENT.map(x => ({ ...x }));
+    let mdRejectTypes = JSON.parse(localStorage.getItem('bev_v9_md_rejects')) || SAMPLE_MD_REJECT_TYPES.map(x => ({ ...x }));
+
+    function isQCSamplingType(typeStr) {
+      const s = String(typeStr || '').toLowerCase();
+      return s.includes('qc sampling') || s === 'qc';
+    }
+
+    function syncCategoriesFromDtData() {
+      dtData.forEach(item => {
+        if (item.category && !lossCategories.includes(item.category)) {
+          lossCategories.push(item.category);
+        }
+      });
+    }
+    syncCategoriesFromDtData();
+
+    function persistLocal() {
+      localStorage.setItem('bev_v9_loss_cats', JSON.stringify(lossCategories));
+      localStorage.setItem('bev_v9_master', JSON.stringify(masterData));
+      localStorage.setItem('bev_v9_prod', JSON.stringify(prodData));
+      localStorage.setItem('bev_v9_dt', JSON.stringify(dtData));
+      localStorage.setItem('bev_v9_rej', JSON.stringify(rejData));
+      localStorage.setItem('bev_v9_wo', JSON.stringify(woData));
+      localStorage.setItem('bev_v9_md_customers', JSON.stringify(mdCustomers));
+      localStorage.setItem('bev_v9_md_lines', JSON.stringify(mdLines));
+      localStorage.setItem('bev_v9_md_materials', JSON.stringify(mdMaterials));
+      localStorage.setItem('bev_v9_md_equipment', JSON.stringify(mdEquipment));
+      localStorage.setItem('bev_v9_md_rejects', JSON.stringify(mdRejectTypes));
+    }
+
+    function persist(triggerCloud = true) {
+      persistLocal();
+      if (triggerCloud && getCloudUrl() && isAutoSyncEnabled()) {
+        syncToCloud(true);
+      }
+    }
+
+    function getCloudPayload() {
+      return {
+        lossCategories,
+        masterData,
+        prodData,
+        dtData,
+        rejData,
+        woData,
+        mdCustomers,
+        mdLines,
+        mdMaterials,
+        mdEquipment,
+        mdRejectTypes
+      };
+    }
+
+    async function syncToCloud(silent = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        if (!silent) openSyncSettings();
+        return;
+      }
+      const btn = document.getElementById('btn-push-cloud');
+      if (btn) btn.disabled = true;
+      updateCloudBadge('☁️ Pushing to Google Sheets...', '#fbbf24');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(getCloudPayload())
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Sync failed');
+        const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudBadge(`☁️ Last Synced: ${timeStr}`, '#34d399');
+        if (!silent) alert('Data successfully synced to Google Sheets.');
+      } catch (err) {
+        updateCloudBadge('⚠️ Cloud Push Failed', '#fb7185');
+        if (!silent) alert('Failed to sync to Cloud: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        updateCloudBadge('☁️ Cloud Sync: URL Not Configured', '#94a3b8');
+        if (!silent) openSyncSettings();
+        return;
+      }
+      const btn = document.getElementById('btn-pull-cloud');
+      if (btn) btn.disabled = true;
+      updateCloudBadge('☁️ Pulling latest data...', '#fbbf24');
+      try {
+        const res = await fetch(url);
+        const out = await res.json();
+        if (!out.ok || !out.data) throw new Error(out.error || 'Invalid cloud data');
+
+        if (Array.isArray(out.data.lossCategories) && out.data.lossCategories.length) lossCategories = out.data.lossCategories;
+        if (Array.isArray(out.data.masterData) && out.data.masterData.length) masterData = out.data.masterData;
+        if (Array.isArray(out.data.prodData)) prodData = out.data.prodData;
+        if (Array.isArray(out.data.dtData)) dtData = out.data.dtData;
+        if (Array.isArray(out.data.rejData)) rejData = out.data.rejData;
+        if (Array.isArray(out.data.woData)) woData = out.data.woData;
+        if (Array.isArray(out.data.mdCustomers)) mdCustomers = out.data.mdCustomers;
+        if (Array.isArray(out.data.mdLines)) mdLines = out.data.mdLines;
+        if (Array.isArray(out.data.mdMaterials)) mdMaterials = out.data.mdMaterials;
+        if (Array.isArray(out.data.mdEquipment)) mdEquipment = out.data.mdEquipment;
+        if (Array.isArray(out.data.mdRejectTypes)) mdRejectTypes = out.data.mdRejectTypes;
+
+        syncCategoriesFromDtData();
+        persistLocal();
+        renderAll();
+        const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudBadge(`☁️ Last Updated: ${timeStr}`, '#34d399');
+        if (!silent) alert('Latest data pulled from Google Sheets.');
+      } catch (err) {
+        updateCloudBadge('⚠️ Cloud Pull Failed', '#fb7185');
+        if (!silent) alert('Failed to pull data from Cloud: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function resetSampleData() {
+      if (!confirm('Reset all data including Master Data, Master Products, Work Orders, and Logs back to defaults?')) return;
+      lossCategories = [...DEFAULT_LOSS_CATEGORIES];
+      masterData = SAMPLE_MASTER.map(x => ({ ...x }));
+      prodData = [...SAMPLE_PROD];
+      dtData = [...SAMPLE_DT];
+      rejData = [...SAMPLE_REJ];
+      woData = SAMPLE_WO.map(x => JSON.parse(JSON.stringify(x)));
+      mdCustomers = SAMPLE_MD_CUSTOMERS.map(x => ({ ...x }));
+      mdLines = SAMPLE_MD_LINES.map(x => ({ ...x }));
+      mdMaterials = SAMPLE_MD_MATERIALS.map(x => ({ ...x }));
+      mdEquipment = SAMPLE_MD_EQUIPMENT.map(x => ({ ...x }));
+      mdRejectTypes = SAMPLE_MD_REJECT_TYPES.map(x => ({ ...x }));
+      persist(true);
+      cancelEdit('prod'); cancelEdit('dt'); cancelEdit('rej'); cancelEdit('master'); cancelEdit('wo');
+      renderDocCode();
+      applyCurrentDates();
+      renderAll();
+    }
+
+    // ==================== NAVIGATION ====================
+    function openTab(name) {
+      activeTabName = name;
+      ['dashboard', 'woview', 'woentry', 'production', 'downtime', 'reject', 'master', 'masterdata'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('btn-' + t).classList.remove('active');
+      });
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.getElementById('btn-' + name).classList.add('active');
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'woview') renderWorkOrderView();
+      if (name === 'woentry') initWorkOrderEntryForm();
+      if (name === 'downtime') populateDowntimeDropdowns();
+      if (name === 'reject') populateRejectDropdowns();
+      if (name === 'masterdata') renderMasterDataAll();
+    }
+
+    function openMasterDataSub(sub) {
+      activeMDSubTab = sub;
+      ['customers', 'lines', 'materials', 'equipment', 'rejects'].forEach(s => {
+        document.getElementById('md-panel-' + s).classList.add('hidden');
+        document.getElementById('md-sub-' + s).classList.remove('active');
+      });
+      document.getElementById('md-panel-' + sub).classList.remove('hidden');
+      document.getElementById('md-sub-' + sub).classList.add('active');
+    }
+
+    // ==================== SIX BIG LOSS CATEGORY MANAGER ====================
+    function renderCategoryDropdown() {
+      const sel = document.getElementById('d-cat');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = lossCategories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+      if (prev && lossCategories.includes(prev)) sel.value = prev;
+    }
+
+    function openCategoryManager() {
+      cancelCategoryEdit();
+      renderCategoryList();
+      document.getElementById('cat-modal').classList.remove('hidden');
+    }
+
+    function closeCategoryManager() {
+      cancelCategoryEdit();
+      document.getElementById('cat-modal').classList.add('hidden');
+    }
+
+    function renderCategoryList() {
+      const container = document.getElementById('cat-list-container');
+      container.innerHTML = lossCategories.map((cat, idx) => `
+        <div class="cat-list-item">
+          <span style="font-weight:600; color:#0f172a;">${idx + 1}. ${cat}</span>
+          <div style="white-space:nowrap;">
+            <button type="button" class="link-edit" onclick="startCategoryEdit(${idx})">Edit</button>
+            <button type="button" class="link-del" onclick="deleteCategory(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startCategoryEdit(idx) {
+      document.getElementById('cat-edit-idx').value = idx;
+      document.getElementById('cat-name-input').value = lossCategories[idx];
+      document.getElementById('cat-input-label').textContent = 'Edit Category Name *';
+      document.getElementById('cat-save-btn').textContent = '💾 Update';
+      document.getElementById('cat-cancel-btn').classList.remove('hidden');
+      document.getElementById('cat-name-input').focus();
+    }
+
+    function cancelCategoryEdit() {
+      document.getElementById('cat-edit-idx').value = '';
+      document.getElementById('cat-name-input').value = '';
+      document.getElementById('cat-input-label').textContent = 'New Category Name *';
+      document.getElementById('cat-save-btn').textContent = '+ Add';
+      document.getElementById('cat-cancel-btn').classList.add('hidden');
+    }
+
+    function handleSaveCategory(e) {
+      e.preventDefault();
+      const val = document.getElementById('cat-name-input').value.trim();
+      if (!val) return;
+      const editIdx = document.getElementById('cat-edit-idx').value;
+
+      if (editIdx !== '') {
+        const idx = Number(editIdx);
+        const oldName = lossCategories[idx];
+        if (oldName !== val && lossCategories.includes(val)) {
+          alert('This category name already exists.');
+          return;
+        }
+        lossCategories[idx] = val;
+        dtData = dtData.map(item => item.category === oldName ? { ...item, category: val } : item);
+      } else {
+        if (lossCategories.includes(val)) {
+          alert('This category name already exists.');
+          return;
+        }
+        lossCategories.push(val);
+      }
+
+      persist(true);
+      cancelCategoryEdit();
+      renderCategoryList();
+      renderAll();
+      document.getElementById('d-cat').value = val;
+    }
+
+    function deleteCategory(idx) {
+      if (lossCategories.length <= 1) {
+        alert('At least one loss category must remain.');
+        return;
+      }
+      const target = lossCategories[idx];
+      const inUseCount = dtData.filter(d => d.category === target).length;
+      const msg = inUseCount > 0
+        ? `Category "${target}" is used in ${inUseCount} downtime record(s). Delete it from the dropdown list anyway?`
+        : `Delete category "${target}"?`;
+      if (!confirm(msg)) return;
+      lossCategories.splice(idx, 1);
+      persist(true);
+      cancelCategoryEdit();
+      renderCategoryList();
+      renderCategoryDropdown();
+    }
+
+    function resetCategoriesDefault() {
+      if (!confirm('Restore the default Six Big Loss Categories?')) return;
+      lossCategories = [...DEFAULT_LOSS_CATEGORIES];
+      syncCategoriesFromDtData();
+      persist(true);
+      cancelCategoryEdit();
+      renderCategoryList();
+      renderCategoryDropdown();
+    }
+
+    // ==================== MASTER DATA CRUD (ข้อ 7) ====================
+    function getCustomerDisplay(code) {
+      const found = mdCustomers.find(c => c.code === code);
+      return found ? `${found.code} - ${found.name}` : (code || '-');
+    }
+
+    function handleSaveMDCustomer(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mdc-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        code: document.getElementById('mdc-code').value.trim(),
+        name: document.getElementById('mdc-name').value.trim()
+      };
+      mdCustomers = editId ? mdCustomers.map(x => x.id === Number(editId) ? item : x) : [item, ...mdCustomers];
+      persist(true); cancelMDEdit('customers'); renderAll();
+    }
+
+    function handleSaveMDLine(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mdl-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        processCode: document.getElementById('mdl-code').value.trim(),
+        processName: document.getElementById('mdl-name').value.trim()
+      };
+      mdLines = editId ? mdLines.map(x => x.id === Number(editId) ? item : x) : [item, ...mdLines];
+      persist(true); cancelMDEdit('lines'); renderAll();
+    }
+
+    function handleSaveMDMaterial(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mdm-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        matCode: document.getElementById('mdm-code').value.trim(),
+        matName: document.getElementById('mdm-name').value.trim(),
+        unit: document.getElementById('mdm-unit').value.trim() || 'KG'
+      };
+      mdMaterials = editId ? mdMaterials.map(x => x.id === Number(editId) ? item : x) : [item, ...mdMaterials];
+      persist(true); cancelMDEdit('materials'); renderAll();
+    }
+
+    function handleSaveMDEquipment(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mde-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        equipment: document.getElementById('mde-equipment').value.trim(),
+        station: document.getElementById('mde-station').value.trim()
+      };
+      mdEquipment = editId ? mdEquipment.map(x => x.id === Number(editId) ? item : x) : [item, ...mdEquipment];
+      persist(true); cancelMDEdit('equipment'); renderAll();
+    }
+
+    function handleSaveMDRejectType(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mdr-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        type: document.getElementById('mdr-type').value.trim(),
+        defaultStation: document.getElementById('mdr-station').value.trim()
+      };
+      mdRejectTypes = editId ? mdRejectTypes.map(x => x.id === Number(editId) ? item : x) : [item, ...mdRejectTypes];
+      persist(true); cancelMDEdit('rejects'); renderAll();
+    }
+
+    function startMDEdit(sub, id) {
+      openMasterDataSub(sub);
+      if (sub === 'customers') {
+        const x = mdCustomers.find(i => i.id === id); if (!x) return;
+        document.getElementById('mdc-edit-id').value = x.id;
+        document.getElementById('mdc-code').value = x.code;
+        document.getElementById('mdc-name').value = x.name;
+        document.getElementById('mdc-submit-btn').textContent = '💾 อัปเดต';
+        document.getElementById('mdc-cancel-btn').classList.remove('hidden');
+      } else if (sub === 'lines') {
+        const x = mdLines.find(i => i.id === id); if (!x) return;
+        document.getElementById('mdl-edit-id').value = x.id;
+        document.getElementById('mdl-code').value = x.processCode;
+        document.getElementById('mdl-name').value = x.processName;
+        document.getElementById('mdl-submit-btn').textContent = '💾 อัปเดต';
+        document.getElementById('mdl-cancel-btn').classList.remove('hidden');
+      } else if (sub === 'materials') {
+        const x = mdMaterials.find(i => i.id === id); if (!x) return;
+        document.getElementById('mdm-edit-id').value = x.id;
+        document.getElementById('mdm-code').value = x.matCode;
+        document.getElementById('mdm-name').value = x.matName;
+        document.getElementById('mdm-unit').value = x.unit || '';
+        document.getElementById('mdm-submit-btn').textContent = '💾 อัปเดต';
+        document.getElementById('mdm-cancel-btn').classList.remove('hidden');
+      } else if (sub === 'equipment') {
+        const x = mdEquipment.find(i => i.id === id); if (!x) return;
+        document.getElementById('mde-edit-id').value = x.id;
+        document.getElementById('mde-equipment').value = x.equipment;
+        document.getElementById('mde-station').value = x.station;
+        document.getElementById('mde-submit-btn').textContent = '💾 อัปเดต';
+        document.getElementById('mde-cancel-btn').classList.remove('hidden');
+      } else if (sub === 'rejects') {
+        const x = mdRejectTypes.find(i => i.id === id); if (!x) return;
+        document.getElementById('mdr-edit-id').value = x.id;
+        document.getElementById('mdr-type').value = x.type;
+        document.getElementById('mdr-station').value = x.defaultStation || '';
+        document.getElementById('mdr-submit-btn').textContent = '💾 อัปเดต';
+        document.getElementById('mdr-cancel-btn').classList.remove('hidden');
+      }
+    }
+
+    function cancelMDEdit(sub) {
+      if (sub === 'customers') {
+        document.getElementById('mdc-edit-id').value = '';
+        document.getElementById('mdc-code').value = '';
+        document.getElementById('mdc-name').value = '';
+        document.getElementById('mdc-submit-btn').textContent = '+ บันทึกลูกค้า';
+        document.getElementById('mdc-cancel-btn').classList.add('hidden');
+      } else if (sub === 'lines') {
+        document.getElementById('mdl-edit-id').value = '';
+        document.getElementById('mdl-code').value = '';
+        document.getElementById('mdl-name').value = '';
+        document.getElementById('mdl-submit-btn').textContent = '+ บันทึกไลน์ผลิต';
+        document.getElementById('mdl-cancel-btn').classList.add('hidden');
+      } else if (sub === 'materials') {
+        document.getElementById('mdm-edit-id').value = '';
+        document.getElementById('mdm-code').value = '';
+        document.getElementById('mdm-name').value = '';
+        document.getElementById('mdm-unit').value = 'KG';
+        document.getElementById('mdm-submit-btn').textContent = '+ บันทึกวัตถุดิบ';
+        document.getElementById('mdm-cancel-btn').classList.add('hidden');
+      } else if (sub === 'equipment') {
+        document.getElementById('mde-edit-id').value = '';
+        document.getElementById('mde-equipment').value = '';
+        document.getElementById('mde-station').value = '';
+        document.getElementById('mde-submit-btn').textContent = '+ บันทึกเครื่องจักร/สถานี';
+        document.getElementById('mde-cancel-btn').classList.add('hidden');
+      } else if (sub === 'rejects') {
+        document.getElementById('mdr-edit-id').value = '';
+        document.getElementById('mdr-type').value = '';
+        document.getElementById('mdr-station').value = '';
+        document.getElementById('mdr-submit-btn').textContent = '+ บันทึกประเภทของเสีย';
+        document.getElementById('mdr-cancel-btn').classList.add('hidden');
+      }
+    }
+
+    function delMDItem(sub, id) {
+      if (!confirm('ยืนยันการลบข้อมูล Master Data รายการนี้?')) return;
+      if (sub === 'customers') mdCustomers = mdCustomers.filter(x => x.id !== id);
+      if (sub === 'lines') mdLines = mdLines.filter(x => x.id !== id);
+      if (sub === 'materials') mdMaterials = mdMaterials.filter(x => x.id !== id);
+      if (sub === 'equipment') mdEquipment = mdEquipment.filter(x => x.id !== id);
+      if (sub === 'rejects') mdRejectTypes = mdRejectTypes.filter(x => x.id !== id);
+      persist(true); renderAll();
+    }
+
+    function renderMasterDataAll() {
+      const custDl = document.getElementById('md-customer-datalist');
+      if (custDl) {
+        custDl.innerHTML = mdCustomers.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');
+      }
+
+      document.getElementById('mdc-rows').innerHTML = mdCustomers.map(c => `
+        <tr>
+          <td class="sku-cell">${c.code}</td>
+          <td>${c.name}</td>
+          <td class="center hide-on-print">
+            <button type="button" class="link-edit" onclick="startMDEdit('customers', ${c.id})">แก้ไข</button>
+            <button type="button" class="link-del" onclick="delMDItem('customers', ${c.id})">ลบ</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById('mdl-rows').innerHTML = mdLines.map(l => `
+        <tr>
+          <td class="sku-cell">${l.processCode}</td>
+          <td>${l.processName}</td>
+          <td class="center hide-on-print">
+            <button type="button" class="link-edit" onclick="startMDEdit('lines', ${l.id})">แก้ไข</button>
+            <button type="button" class="link-del" onclick="delMDItem('lines', ${l.id})">ลบ</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById('mdm-rows').innerHTML = mdMaterials.map(m => `
+        <tr>
+          <td class="sku-cell">${m.matCode}</td>
+          <td>${m.matName}</td>
+          <td><strong>${m.unit || '-'}</strong></td>
+          <td class="center hide-on-print">
+            <button type="button" class="link-edit" onclick="startMDEdit('materials', ${m.id})">แก้ไข</button>
+            <button type="button" class="link-del" onclick="delMDItem('materials', ${m.id})">ลบ</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById('mde-rows').innerHTML = mdEquipment.map(e => `
+        <tr>
+          <td style="font-weight:700; color:#0f172a;">${e.equipment}</td>
+          <td>${e.station}</td>
+          <td class="center hide-on-print">
+            <button type="button" class="link-edit" onclick="startMDEdit('equipment', ${e.id})">แก้ไข</button>
+            <button type="button" class="link-del" onclick="delMDItem('equipment', ${e.id})">ลบ</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById('mdr-rows').innerHTML = mdRejectTypes.map(r => {
+        const isQC = isQCSamplingType(r.type);
+        return `
+          <tr>
+            <td style="font-weight:700; color:#0f172a;">${r.type}</td>
+            <td>${r.defaultStation || '-'}</td>
+            <td class="center">${isQC ? '<span class="badge-qc">Exclude QC Sample อัตโนมัติ</span>' : '<span class="badge-rej">นับเป็น Reject</span>'}</td>
+            <td class="center hide-on-print">
+              <button type="button" class="link-edit" onclick="startMDEdit('rejects', ${r.id})">แก้ไข</button>
+              <button type="button" class="link-del" onclick="delMDItem('rejects', ${r.id})">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="4" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+    }
+
+    // ==================== DOWNTIME & REJECT MASTER DATA DROPDOWNS (ข้อ 4 & 5) ====================
+    function populateDowntimeDropdowns(selectedEquipment = '', selectedStation = '') {
+      const eqSel = document.getElementById('d-equipment');
+      const stSel = document.getElementById('d-station');
+      if (!eqSel || !stSel) return;
+
+      const prevEq = selectedEquipment || eqSel.value;
+      const prevSt = selectedStation || stSel.value;
+
+      const eqList = [...new Set(mdEquipment.map(x => x.equipment).filter(Boolean))];
+      if (prevEq && !eqList.includes(prevEq)) eqList.unshift(prevEq);
+
+      const stList = [...new Set(mdEquipment.map(x => x.station).filter(Boolean))];
+      if (prevSt && !stList.includes(prevSt)) stList.unshift(prevSt);
+
+      eqSel.innerHTML = eqList.map(eq => `<option value="${eq.replace(/"/g, '&quot;')}">${eq}</option>`).join('');
+      stSel.innerHTML = stList.map(st => `<option value="${st.replace(/"/g, '&quot;')}">${st}</option>`).join('');
+
+      if (prevEq && eqList.includes(prevEq)) eqSel.value = prevEq;
+      if (prevSt && stList.includes(prevSt)) {
+        stSel.value = prevSt;
+      } else {
+        onDowntimeEquipmentChange();
+      }
+    }
+
+    function onDowntimeEquipmentChange() {
+      const eqSel = document.getElementById('d-equipment');
+      const stSel = document.getElementById('d-station');
+      if (!eqSel || !stSel) return;
+      const match = mdEquipment.find(x => x.equipment === eqSel.value);
+      if (match && match.station) {
+        stSel.value = match.station;
+      }
+    }
+
+    function populateRejectDropdowns(selectedType = '', selectedStation = '') {
+      const typeSel = document.getElementById('r-type');
+      const stSel = document.getElementById('r-station');
+      if (!typeSel || !stSel) return;
+
+      const prevType = selectedType || typeSel.value;
+      const prevSt = selectedStation || stSel.value;
+
+      const typeList = [...new Set(mdRejectTypes.map(x => x.type).filter(Boolean))];
+      if (prevType && !typeList.includes(prevType)) typeList.unshift(prevType);
+
+      const stList = [...new Set([
+        ...mdEquipment.map(x => x.station).filter(Boolean),
+        ...mdRejectTypes.map(x => x.defaultStation).filter(Boolean)
+      ])];
+      if (prevSt && !stList.includes(prevSt)) stList.unshift(prevSt);
+
+      typeSel.innerHTML = typeList.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
+      stSel.innerHTML = stList.map(st => `<option value="${st.replace(/"/g, '&quot;')}">${st}</option>`).join('');
+
+      if (prevType && typeList.includes(prevType)) typeSel.value = prevType;
+      if (prevSt && stList.includes(prevSt)) {
+        stSel.value = prevSt;
+      } else {
+        onRejectTypeChange();
+      }
+      updateRejectQCHint();
+    }
+
+    function onRejectTypeChange() {
+      const typeSel = document.getElementById('r-type');
+      const stSel = document.getElementById('r-station');
+      if (!typeSel || !stSel) return;
+      const match = mdRejectTypes.find(x => x.type === typeSel.value);
+      if (match && match.defaultStation) {
+        stSel.value = match.defaultStation;
+      }
+      updateRejectQCHint();
+    }
+
+    function updateRejectQCHint() {
+      const typeSel = document.getElementById('r-type');
+      const hintEl = document.getElementById('rej-auto-qc-hint');
+      if (!typeSel || !hintEl) return;
+      if (isQCSamplingType(typeSel.value)) {
+        hintEl.textContent = 'ℹ️ เลือกเป็น QC Sampling: ระบบจะตัดยอดเป็น Exclude QC Sample อัตโนมัติ (ไม่นำไปหักค่า Quality ใน OEE)';
+        hintEl.style.color = '#0369a1';
+      } else {
+        hintEl.textContent = 'ℹ️ รายการนี้จะถูกคำนวณเป็น Reject (Box) และนำไปหักลบในค่า Quality ของ OEE';
+        hintEl.style.color = '#be123c';
+      }
+    }
+
+    // ==================== WORK ORDER ENTRY & VIEW LOGIC (ข้อ 2 & 3) ====================
+    let woDraftLines = [];
+    let woDraftMaterials = [];
+
+    function syncWODatalist() {
+      const dl = document.getElementById('wo-datalist');
+      if (!dl) return;
+      dl.innerHTML = woData.map(w => `<option value="${w.woNo}">${w.woNo} | ${w.productName} (คงเหลือ: ${getWorkOrderBalance(w).remaining.toLocaleString()} กล่อง)</option>`).join('');
+    }
+
+    function syncProductionFromWO() {
+      const woInput = document.getElementById('p-wo').value.trim();
+      if (!woInput || woInput === '-') return;
+      const found = woData.find(w => w.woNo.toLowerCase() === woInput.toLowerCase());
+      if (found) {
+        const prodSel = document.getElementById('p-product');
+        if (masterData.some(m => m.name === found.productName)) {
+          prodSel.value = found.productName;
+          syncProductSpeed();
+        }
+        const bal = getWorkOrderBalance(found);
+        const targetEl = document.getElementById('p-target');
+        if (targetEl && (!targetEl.value || Number(targetEl.value) === 0) && bal.remaining > 0) {
+          targetEl.value = bal.remaining;
+        }
+      }
+    }
+
+    function getWorkOrderBalance(wo) {
+      const matchedShifts = prodData
+        .filter(p => (p.wo || '').trim().toLowerCase() === (wo.woNo || '').trim().toLowerCase())
+        .sort((a, b) => (a.date + a.shift).localeCompare(b.date + b.shift));
+      const produced = matchedShifts.reduce((sum, s) => sum + Number(s.actual || 0), 0);
+      const planQty = Number(wo.planQty || 0);
+      const remaining = planQty - produced;
+      const pct = planQty > 0 ? (produced / planQty) * 100 : 0;
+      return { matchedShifts, produced, planQty, remaining, pct };
+    }
+
+    function populateWODropdowns(selectedCustomer = '', selectedSku = '', selectedProduct = '') {
+      const custSel = document.getElementById('wo-customer-select');
+      const skuSel = document.getElementById('wo-sku-select');
+      const prodSel = document.getElementById('wo-product-select');
+      if (!custSel || !skuSel || !prodSel) return;
+
+      const customers = [...new Set([
+        ...mdCustomers.map(c => c.code),
+        ...masterData.map(m => m.customer).filter(Boolean)
+      ])];
+      custSel.innerHTML = customers.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${getCustomerDisplay(c)}</option>`).join('');
+      if (selectedCustomer && customers.includes(selectedCustomer)) {
+        custSel.value = selectedCustomer;
+      }
+
+      const activeCust = custSel.value;
+      const filtered = masterData.filter(m => !activeCust || m.customer === activeCust);
+      const listToUse = filtered.length ? filtered : masterData;
+
+      skuSel.innerHTML = listToUse.map(m => `<option value="${m.sku.replace(/"/g, '&quot;')}">${m.sku}</option>`).join('');
+      prodSel.innerHTML = listToUse.map(m => `<option value="${m.name.replace(/"/g, '&quot;')}">${m.name}</option>`).join('');
+
+      if (selectedSku && listToUse.some(m => m.sku === selectedSku)) {
+        skuSel.value = selectedSku;
+      } else if (selectedProduct && listToUse.some(m => m.name === selectedProduct)) {
+        const match = listToUse.find(m => m.name === selectedProduct);
+        skuSel.value = match.sku;
+      }
+
+      const currentItem = masterData.find(m => m.sku === skuSel.value) || listToUse[0];
+      if (currentItem) {
+        skuSel.value = currentItem.sku;
+        prodSel.value = currentItem.name;
+        document.getElementById('wo-spec').value = `${currentItem.size} ml${currentItem.capSize ? ' / ' + currentItem.capSize : ''}`;
+      } else {
+        document.getElementById('wo-spec').value = '-';
+      }
+    }
+
+    function onWOCustomerChange() {
+      const cust = document.getElementById('wo-customer-select').value;
+      populateWODropdowns(cust, '', '');
+    }
+
+    function onWOSkuChange() {
+      const sku = document.getElementById('wo-sku-select').value;
+      const item = masterData.find(m => m.sku === sku);
+      if (item) {
+        document.getElementById('wo-customer-select').value = item.customer;
+        document.getElementById('wo-product-select').value = item.name;
+        document.getElementById('wo-spec').value = `${item.size} ml${item.capSize ? ' / ' + item.capSize : ''}`;
+      }
+    }
+
+    function onWOProductChange() {
+      const prodName = document.getElementById('wo-product-select').value;
+      const item = masterData.find(m => m.name === prodName);
+      if (item) {
+        document.getElementById('wo-customer-select').value = item.customer;
+        document.getElementById('wo-sku-select').value = item.sku;
+        document.getElementById('wo-spec').value = `${item.size} ml${item.capSize ? ' / ' + item.capSize : ''}`;
+      }
+    }
+
+    function syncWOPlanQty() {
+      const orderVal = document.getElementById('wo-order-qty').value;
+      const planEl = document.getElementById('wo-plan-qty');
+      if (!document.getElementById('wo-edit-id').value && planEl) {
+        planEl.value = orderVal;
+      }
+    }
+
+    function onWOLineSelectChange(idx, selectedCode) {
+      const found = mdLines.find(l => l.processCode === selectedCode);
+      woDraftLines[idx].processCode = selectedCode;
+      if (found) {
+        woDraftLines[idx].processName = found.processName;
+      }
+      renderWOLineEntryRows();
+      renderWOMaterialEntryRows();
+    }
+
+    function renderWOLineEntryRows() {
+      const tbody = document.getElementById('wo-line-entry-rows');
+      if (!tbody) return;
+      tbody.innerHTML = woDraftLines.map((ln, idx) => {
+        const codes = [...new Set([
+          ...mdLines.map(l => l.processCode),
+          ...(ln.processCode ? [ln.processCode] : [])
+        ])];
+        const optionsHtml = codes.map(code => {
+          const m = mdLines.find(l => l.processCode === code);
+          const label = m ? `${m.processCode} — ${m.processName}` : code;
+          return `<option value="${code.replace(/"/g, '&quot;')}" ${code === ln.processCode ? 'selected' : ''}>${label}</option>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td>
+              <select onchange="onWOLineSelectChange(${idx}, this.value)" required>
+                <option value="">-- เลือกจาก Master Data --</option>
+                ${optionsHtml}
+              </select>
+            </td>
+            <td><input type="text" value="${(ln.processName || '').replace(/"/g, '&quot;')}" oninput="woDraftLines[${idx}].processName = this.value" placeholder="ชื่อกระบวนการผลิต" required /></td>
+            <td class="center"><button type="button" class="link-del" onclick="removeWOLineRow(${idx})">ลบ</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addWOLineRow(code = '', name = '') {
+      const defaultLine = mdLines[0] || { processCode: '', processName: '' };
+      woDraftLines.push({
+        processCode: code || defaultLine.processCode,
+        processName: name || defaultLine.processName
+      });
+      renderWOLineEntryRows();
+      renderWOMaterialEntryRows();
+    }
+
+    function removeWOLineRow(idx) {
+      if (woDraftLines.length <= 1) {
+        alert('ต้องมีรายละเอียดไลน์การผลิตอย่างน้อย 1 รายการ');
+        return;
+      }
+      woDraftLines.splice(idx, 1);
+      renderWOLineEntryRows();
+      renderWOMaterialEntryRows();
+    }
+
+    function onWOMaterialSelectChange(idx, selectedMatCode) {
+      const found = mdMaterials.find(m => m.matCode === selectedMatCode);
+      woDraftMaterials[idx].matCode = selectedMatCode;
+      if (found) {
+        woDraftMaterials[idx].matName = found.matName;
+        if (!woDraftMaterials[idx].qtyUnit && found.unit) {
+          woDraftMaterials[idx].qtyUnit = `0.00 ${found.unit}`;
+        }
+      }
+      renderWOMaterialEntryRows();
+    }
+
+    function renderWOMaterialEntryRows() {
+      const tbody = document.getElementById('wo-mat-entry-rows');
+      if (!tbody) return;
+      const defaultProc = (woDraftLines[0]?.processCode || '').trim();
+      const procCodes = [...new Set([
+        ...woDraftLines.map(l => l.processCode.trim()).filter(Boolean),
+        ...mdLines.map(l => l.processCode.trim()).filter(Boolean)
+      ])];
+
+      tbody.innerHTML = woDraftMaterials.map((mat, idx) => {
+        const curProc = mat.processCode || defaultProc;
+        const matCodes = [...new Set([
+          ...mdMaterials.map(m => m.matCode),
+          ...(mat.matCode ? [mat.matCode] : [])
+        ])];
+        const matOptionsHtml = matCodes.map(code => {
+          const m = mdMaterials.find(x => x.matCode === code);
+          const label = m ? `${m.matCode} — ${m.matName}` : code;
+          return `<option value="${code.replace(/"/g, '&quot;')}" ${code === mat.matCode ? 'selected' : ''}>${label}</option>`;
+        }).join('');
+
+        const procOptionsHtml = procCodes.length
+          ? procCodes.map(c => `<option value="${c.replace(/"/g, '&quot;')}" ${c === curProc ? 'selected' : ''}>${c}</option>`).join('')
+          : `<option value="${curProc}">${curProc || '-'}</option>`;
+
+        return `
+          <tr>
+            <td>
+              <select onchange="onWOMaterialSelectChange(${idx}, this.value)" required>
+                <option value="">-- เลือกวัตถุดิบ --</option>
+                ${matOptionsHtml}
+              </select>
+            </td>
+            <td><input type="text" value="${(mat.matName || '').replace(/"/g, '&quot;')}" oninput="woDraftMaterials[${idx}].matName = this.value" placeholder="ชื่อวัตถุดิบ" required /></td>
+            <td><input type="text" value="${(mat.qtyUnit || '').replace(/"/g, '&quot;')}" oninput="woDraftMaterials[${idx}].qtyUnit = this.value" placeholder="เช่น 6,106.00 KG" required /></td>
+            <td>
+              <select onchange="woDraftMaterials[${idx}].processCode = this.value" required>
+                ${procOptionsHtml}
+              </select>
+            </td>
+            <td class="center"><button type="button" class="link-del" onclick="removeWOMaterialRow(${idx})">ลบ</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addWOMaterialRow(matCode = '', matName = '', qtyUnit = '', processCode = '') {
+      const defaultProc = processCode || (woDraftLines[0]?.processCode || '').trim();
+      const defaultMat = mdMaterials[0] || { matCode: '', matName: '', unit: 'KG' };
+      woDraftMaterials.push({
+        matCode: matCode || defaultMat.matCode,
+        matName: matName || defaultMat.matName,
+        qtyUnit: qtyUnit || (defaultMat.unit ? `0.00 ${defaultMat.unit}` : ''),
+        processCode: defaultProc
+      });
+      renderWOMaterialEntryRows();
+    }
+
+    function removeWOMaterialRow(idx) {
+      if (woDraftMaterials.length <= 1) {
+        alert('ต้องมีรายละเอียดวัตถุดิบอย่างน้อย 1 รายการ');
+        return;
+      }
+      woDraftMaterials.splice(idx, 1);
+      renderWOMaterialEntryRows();
+    }
+
+    function initWorkOrderEntryForm() {
+      const editId = document.getElementById('wo-edit-id').value;
+      if (editId) return;
+      const today = getTodayDateString();
+      if (!document.getElementById('wo-issue-date').value) document.getElementById('wo-issue-date').value = today;
+      if (!document.getElementById('wo-start-date').value) document.getElementById('wo-start-date').value = today;
+      if (!document.getElementById('wo-end-date').value) document.getElementById('wo-end-date').value = today;
+      if (!document.getElementById('wo-delivery-date').value) document.getElementById('wo-delivery-date').value = today;
+      populateWODropdowns();
+      if (!woDraftLines.length) {
+        const defLine = mdLines[0] || { processCode: '', processName: '' };
+        woDraftLines = [{ processCode: defLine.processCode, processName: defLine.processName }];
+      }
+      if (!woDraftMaterials.length) {
+        const defMat = mdMaterials[0] || { matCode: '', matName: '', unit: 'KG' };
+        const defProc = woDraftLines[0]?.processCode || '';
+        woDraftMaterials = [{ matCode: defMat.matCode, matName: defMat.matName, qtyUnit: defMat.unit ? `0.00 ${defMat.unit}` : '', processCode: defProc }];
+      }
+      renderWOLineEntryRows();
+      renderWOMaterialEntryRows();
+    }
+
+    function handleSaveWorkOrder(e) {
+      e.preventDefault();
+      const editId = document.getElementById('wo-edit-id').value;
+      const woNo = document.getElementById('wo-no').value.trim();
+      if (!woNo) return;
+
+      const duplicate = woData.find(w => w.woNo.toLowerCase() === woNo.toLowerCase() && String(w.id) !== String(editId));
+      if (duplicate) {
+        alert(`เลขที่ใบสั่งงาน "${woNo}" มีอยู่ในระบบแล้ว`);
+        return;
+      }
+
+      const defaultProc = (woDraftLines[0]?.processCode || '').trim();
+      const cleanedLines = woDraftLines.map(l => ({
+        processCode: (l.processCode || '').trim(),
+        processName: (l.processName || '').trim()
+      }));
+      const cleanedMaterials = woDraftMaterials.map(m => ({
+        matCode: (m.matCode || '').trim(),
+        matName: (m.matName || '').trim(),
+        qtyUnit: (m.qtyUnit || '').trim(),
+        processCode: (m.processCode || defaultProc).trim()
+      }));
+
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        issueDate: document.getElementById('wo-issue-date').value,
+        woNo,
+        customer: document.getElementById('wo-customer-select').value,
+        sku: document.getElementById('wo-sku-select').value,
+        productName: document.getElementById('wo-product-select').value,
+        spec: document.getElementById('wo-spec').value,
+        orderQty: Number(document.getElementById('wo-order-qty').value),
+        planQty: Number(document.getElementById('wo-plan-qty').value),
+        startDate: document.getElementById('wo-start-date').value,
+        endDate: document.getElementById('wo-end-date').value,
+        deliveryDate: document.getElementById('wo-delivery-date').value,
+        lines: cleanedLines,
+        materials: cleanedMaterials
+      };
+
+      if (editId) {
+        const oldWo = woData.find(w => w.id === Number(editId));
+        woData = woData.map(w => w.id === Number(editId) ? item : w);
+        if (oldWo && oldWo.woNo !== item.woNo) {
+          prodData = prodData.map(p => (p.wo || '').trim() === oldWo.woNo ? { ...p, wo: item.woNo } : p);
+        }
+      } else {
+        woData = [item, ...woData];
+      }
+
+      persist(true);
+      cancelEdit('wo');
+      renderAll();
+      openTab('woview');
+      const sel = document.getElementById('wo-view-select');
+      if (sel) {
+        sel.value = String(item.id);
+        renderWorkOrderView();
+      }
+    }
+
+    function startEditWorkOrder(id) {
+      const wo = woData.find(w => w.id === id);
+      if (!wo) return;
+      openTab('woentry');
+      document.getElementById('wo-edit-id').value = wo.id;
+      document.getElementById('wo-issue-date').value = wo.issueDate || '';
+      document.getElementById('wo-no').value = wo.woNo || '';
+      populateWODropdowns(wo.customer, wo.sku, wo.productName);
+      document.getElementById('wo-spec').value = wo.spec || '';
+      document.getElementById('wo-order-qty').value = wo.orderQty;
+      document.getElementById('wo-plan-qty').value = wo.planQty;
+      document.getElementById('wo-start-date').value = wo.startDate || '';
+      document.getElementById('wo-end-date').value = wo.endDate || '';
+      document.getElementById('wo-delivery-date').value = wo.deliveryDate || '';
+      woDraftLines = (wo.lines && wo.lines.length) ? wo.lines.map(l => ({ ...l })) : [{ processCode: '', processName: '' }];
+      woDraftMaterials = (wo.materials && wo.materials.length) ? wo.materials.map(m => ({ ...m })) : [{ matCode: '', matName: '', qtyUnit: '', processCode: '' }];
+      renderWOLineEntryRows();
+      renderWOMaterialEntryRows();
+      document.getElementById('wo-form-title').textContent = `✏️ แก้ไขใบสั่งผลิต (${wo.woNo})`;
+      document.getElementById('wo-submit-btn').textContent = '💾 อัปเดต Work Order';
+      document.getElementById('wo-cancel-edit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editSelectedWorkOrder() {
+      const sel = document.getElementById('wo-view-select');
+      if (!sel || !sel.value) return;
+      startEditWorkOrder(Number(sel.value));
+    }
+
+    function deleteWorkOrder(id) {
+      if (!confirm('ยืนยันการลบใบสั่งผลิต (Work Order) รายการนี้?')) return;
+      woData = woData.filter(w => w.id !== id);
+      persist(true);
+      renderAll();
+    }
+
+    function selectAndViewWorkOrder(id) {
+      const sel = document.getElementById('wo-view-select');
+      if (sel) {
+        sel.value = String(id);
+        renderWorkOrderView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderWorkOrderView() {
+      const sel = document.getElementById('wo-view-select');
+      if (!sel) return;
+      const prevVal = sel.value;
+
+      if (!woData.length) {
+        sel.innerHTML = `<option value="">-- ยังไม่มีข้อมูล Work Order --</option>`;
+        document.getElementById('wo-view-status').textContent = 'No Data';
+        ['wov-order-qty','wov-plan-qty','wov-produced-qty','wov-remain-qty'].forEach(id => document.getElementById(id).textContent = '0');
+        ['wov-issue-date','wov-wo-no','wov-customer','wov-sku','wov-prod-name','wov-spec','wov-delivery-date','wov-order-detail','wov-plan-detail','wov-start-date','wov-end-date'].forEach(id => document.getElementById(id).textContent = '-');
+        document.getElementById('wov-lines-rows').innerHTML = `<tr><td colspan="2" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+        document.getElementById('wov-materials-rows').innerHTML = `<tr><td colspan="4" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+        document.getElementById('wov-shifts-rows').innerHTML = `<tr><td colspan="8" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูล</td></tr>`;
+        document.getElementById('wov-all-rows').innerHTML = `<tr><td colspan="11" class="center" style="color:#94a3b8;padding:16px;">ยังไม่มีรายการใบสั่งผลิต กรุณาเพิ่มข้อมูลที่แท็บ Work Order Entry</td></tr>`;
+        return;
+      }
+
+      sel.innerHTML = woData.map(w => {
+        const bal = getWorkOrderBalance(w);
+        return `<option value="${w.id}">${w.woNo} — ${w.productName} (คงเหลือ: ${bal.remaining.toLocaleString()} กล่อง)</option>`;
+      }).join('');
+
+      if (prevVal && woData.some(w => String(w.id) === String(prevVal))) {
+        sel.value = prevVal;
+      }
+
+      const wo = woData.find(w => String(w.id) === String(sel.value)) || woData[0];
+      const bal = getWorkOrderBalance(wo);
+
+      const statusEl = document.getElementById('wo-view-status');
+      if (bal.remaining <= 0 && bal.planQty > 0) {
+        statusEl.textContent = '✅ Completed (ผลิตครบตามแผน)';
+        statusEl.style.color = '#059669';
+        statusEl.style.background = '#ecfdf5';
+      } else if (bal.produced > 0) {
+        statusEl.textContent = `🔄 In Progress (${bal.pct.toFixed(1)}%)`;
+        statusEl.style.color = '#0284c7';
+        statusEl.style.background = '#f0f9ff';
+      } else {
+        statusEl.textContent = '⏳ Planned (รอการผลิต)';
+        statusEl.style.color = '#d97706';
+        statusEl.style.background = '#fffbeb';
+      }
+
+      document.getElementById('wov-order-qty').textContent = Number(wo.orderQty || 0).toLocaleString();
+      document.getElementById('wov-dates-sub').textContent = `กำหนดส่งของ: ${formatDateYYYYMMMDD(wo.deliveryDate)}`;
+      document.getElementById('wov-plan-qty').textContent = bal.planQty.toLocaleString();
+      document.getElementById('wov-prod-window').textContent = `${formatDateYYYYMMMDD(wo.startDate)} ถึง ${formatDateYYYYMMMDD(wo.endDate)}`;
+      document.getElementById('wov-produced-qty').textContent = bal.produced.toLocaleString();
+      document.getElementById('wov-progress-pct').textContent = `ความคืบหน้า: ${bal.pct.toFixed(1)}% (${bal.matchedShifts.length} กะการผลิต)`;
+
+      const remainQtyEl = document.getElementById('wov-remain-qty');
+      const remainValEl = document.getElementById('wov-remain-val');
+      const remainSubEl = document.getElementById('wov-remain-sub');
+      if (bal.remaining >= 0) {
+        remainQtyEl.textContent = bal.remaining.toLocaleString();
+        remainValEl.style.color = bal.remaining === 0 ? '#059669' : '#d97706';
+        remainSubEl.textContent = bal.remaining === 0 ? 'ผลิตครบตามจำนวนแล้ว' : 'ยอดคงเหลือที่ต้องผลิตเพิ่ม';
+      } else {
+        remainQtyEl.textContent = `0 (+${Math.abs(bal.remaining).toLocaleString()})`;
+        remainValEl.style.color = '#059669';
+        remainSubEl.textContent = `ผลิตเกินแผน ${Math.abs(bal.remaining).toLocaleString()} กล่อง`;
+      }
+
+      document.getElementById('wov-issue-date').textContent = formatDateYYYYMMMDD(wo.issueDate);
+      document.getElementById('wov-wo-no').textContent = wo.woNo;
+      document.getElementById('wov-customer').textContent = getCustomerDisplay(wo.customer);
+      document.getElementById('wov-sku').textContent = wo.sku || '-';
+      document.getElementById('wov-prod-name').textContent = wo.productName || '-';
+      document.getElementById('wov-spec').textContent = wo.spec || '-';
+      document.getElementById('wov-delivery-date').textContent = formatDateYYYYMMMDD(wo.deliveryDate);
+      document.getElementById('wov-order-detail').textContent = `${Number(wo.orderQty || 0).toLocaleString()} กล่อง`;
+      document.getElementById('wov-plan-detail').textContent = `${bal.planQty.toLocaleString()} กล่อง`;
+      document.getElementById('wov-start-date').textContent = formatDateYYYYMMMDD(wo.startDate);
+      document.getElementById('wov-end-date').textContent = formatDateYYYYMMMDD(wo.endDate);
+
+      // ไม่มีคอลัมน์ลำดับ (ข้อ 2)
+      document.getElementById('wov-lines-rows').innerHTML = (wo.lines && wo.lines.length)
+        ? wo.lines.map(ln => `
+          <tr>
+            <td class="sku-cell">${ln.processCode}</td>
+            <td>${ln.processName}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="2" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูลไลน์การผลิต</td></tr>`;
+
+      // ไม่มีคอลัมน์ลำดับ (ข้อ 2)
+      document.getElementById('wov-materials-rows').innerHTML = (wo.materials && wo.materials.length)
+        ? wo.materials.map(m => `
+          <tr>
+            <td class="sku-cell">${m.matCode}</td>
+            <td>${m.matName}</td>
+            <td class="num" style="font-weight:700; color:#0f172a;">${m.qtyUnit}</td>
+            <td style="font-weight:700; color:#0284c7;">${m.processCode}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="4" class="center" style="color:#94a3b8;padding:16px;">ไม่มีข้อมูลวัตถุดิบ</td></tr>`;
+
+      document.getElementById('wov-deduct-summary').textContent =
+        `แผนผลิต: ${bal.planQty.toLocaleString()} กล่อง | ตัดยอดแล้ว: ${bal.produced.toLocaleString()} กล่อง | คงเหลือ: ${Math.max(0, bal.remaining).toLocaleString()} กล่อง`;
+
+      let runningProduced = 0;
+      document.getElementById('wov-shifts-rows').innerHTML = bal.matchedShifts.length
+        ? bal.matchedShifts.map(s => {
+            runningProduced += Number(s.actual || 0);
+            const stepRemain = bal.planQty - runningProduced;
+            return `
+              <tr>
+                <td style="white-space:nowrap;">${formatDateYYYYMMMDD(s.date)}</td>
+                <td><strong>${s.shift}</strong></td>
+                <td>${s.product}</td>
+                <td class="num">${Number(s.target || 0).toLocaleString()}</td>
+                <td class="num" style="color:#2563eb; font-weight:700;">-${Number(s.actual || 0).toLocaleString()}</td>
+                <td class="num" style="font-weight:700;">${runningProduced.toLocaleString()}</td>
+                <td class="num" style="font-weight:800; color:${stepRemain <= 0 ? '#059669' : '#d97706'};">${Math.max(0, stepRemain).toLocaleString()}</td>
+                <td style="color:#64748b;">${s.remark || '-'}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="8" class="center" style="color:#94a3b8;padding:18px;">ยังไม่มีรายการบันทึกผลผลิตในหน้า Production Log ที่ระบุ WO No. = <strong>${wo.woNo}</strong></td></tr>`;
+
+      document.getElementById('wov-all-rows').innerHTML = woData.map(item => {
+        const b = getWorkOrderBalance(item);
+        const isCurrent = item.id === wo.id;
+        return `
+          <tr style="${isCurrent ? 'background:#f0f9ff;' : ''}">
+            <td class="sku-cell"><a href="javascript:void(0)" onclick="selectAndViewWorkOrder(${item.id})" style="color:#0284c7; text-decoration:none;">${item.woNo}</a></td>
+            <td style="white-space:nowrap;">${formatDateYYYYMMMDD(item.issueDate)}</td>
+            <td>${getCustomerDisplay(item.customer)}</td>
+            <td class="sku-cell">${item.sku}</td>
+            <td><div class="truncate-name">${item.productName}</div></td>
+            <td class="num">${Number(item.orderQty || 0).toLocaleString()}</td>
+            <td class="num">${b.planQty.toLocaleString()}</td>
+            <td class="num" style="color:#2563eb; font-weight:700;">${b.produced.toLocaleString()}</td>
+            <td class="num" style="color:${b.remaining <= 0 ? '#059669' : '#d97706'}; font-weight:800;">${Math.max(0, b.remaining).toLocaleString()}</td>
+            <td class="center">${formatDateYYYYMMMDD(item.deliveryDate)}</td>
+            <td class="center hide-on-print">
+              <button type="button" class="link-edit" onclick="selectAndViewWorkOrder(${item.id})">ดู</button>
+              <button type="button" class="link-edit" onclick="startEditWorkOrder(${item.id})">แก้ไข</button>
+              <button type="button" class="link-del" onclick="deleteWorkOrder(${item.id})">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== CORE PRODUCT / LOG HELPERS ====================
+    function findProduct(name) {
+      return masterData.find(p => p.name === name) || { btlPerBox: 24, boxPerPallet: 60, speed: 48000 };
+    }
+
+    function getShiftBtlPerBox(date, shift) {
+      const pEntry = prodData.find(x => x.date === date && x.shift === shift);
+      if (!pEntry) return 24;
+      return findProduct(pEntry.product).btlPerBox || 24;
+    }
+
+    function syncProductSpeed() {
+      document.getElementById('p-speed').value = findProduct(document.getElementById('p-product').value).speed;
+    }
+
+    function autoCalcMin() {
+      const s = document.getElementById('d-start').value;
+      const e = document.getElementById('d-end').value;
+      if (s && e) {
+        const [sh, sm] = s.split(':').map(Number);
+        const [eh, em] = e.split(':').map(Number);
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff < 0) diff += 1440;
+        document.getElementById('d-min').value = diff;
+      }
+    }
+
+    function startEdit(type, id) {
+      if (type === 'prod') {
+        const x = prodData.find(i => i.id === id); if (!x) return;
+        document.getElementById('p-edit-id').value = x.id; document.getElementById('p-wo').value = x.wo;
+        document.getElementById('p-date').value = x.date; document.getElementById('p-shift').value = x.shift;
+        document.getElementById('p-product').value = x.product; document.getElementById('p-speed').value = x.speed;
+        document.getElementById('p-plan').value = x.planMin; document.getElementById('p-act').value = x.actMin;
+        document.getElementById('p-target').value = x.target; document.getElementById('p-actual').value = x.actual;
+        document.getElementById('p-remark').value = x.remark || '';
+        document.getElementById('prod-form-title').textContent = '✏️ Edit Production Log';
+        document.getElementById('prod-submit-btn').textContent = '💾 Update Production Log';
+        document.getElementById('prod-cancel-edit').classList.remove('hidden');
+      } else if (type === 'dt') {
+        const x = dtData.find(i => i.id === id); if (!x) return;
+        if (x.category && !lossCategories.includes(x.category)) {
+          lossCategories.push(x.category);
+          renderCategoryDropdown();
+        }
+        document.getElementById('d-edit-id').value = x.id;
+        document.getElementById('d-date').value = x.date;
+        document.getElementById('d-shift').value = x.shift;
+        document.getElementById('d-cat').value = x.category;
+        populateDowntimeDropdowns(x.equipment || '', x.station || '');
+        document.getElementById('d-start').value = x.start !== '-' ? x.start : '';
+        document.getElementById('d-end').value = x.end !== '-' ? x.end : '';
+        document.getElementById('d-min').value = x.min;
+        document.getElementById('d-desc').value = x.desc;
+        document.getElementById('dt-form-title').textContent = '✏️ Edit Downtime Log';
+        document.getElementById('dt-submit-btn').textContent = '💾 Update Downtime';
+        document.getElementById('dt-cancel-edit').classList.remove('hidden');
+      } else if (type === 'rej') {
+        const x = rejData.find(i => i.id === id); if (!x) return;
+        document.getElementById('r-edit-id').value = x.id;
+        document.getElementById('r-date').value = x.date;
+        document.getElementById('r-shift').value = x.shift;
+        populateRejectDropdowns(x.type, x.station);
+        document.getElementById('r-qty').value = x.qty;
+        document.getElementById('r-note').value = x.note || '';
+        document.getElementById('rej-form-title').textContent = '✏️ Edit Reject Log';
+        document.getElementById('rej-submit-btn').textContent = '💾 Update Reject';
+        document.getElementById('rej-cancel-edit').classList.remove('hidden');
+      } else if (type === 'master') {
+        const x = masterData.find(i => i.id === id); if (!x) return;
+        document.getElementById('m-edit-id').value = x.id;
+        document.getElementById('m-sku').value = x.sku;
+        document.getElementById('m-customer').value = x.customer;
+        document.getElementById('m-name').value = x.name;
+        document.getElementById('m-size').value = x.size;
+        document.getElementById('m-capsize').value = x.capSize || '';
+        document.getElementById('m-boxpack').value = x.boxPackPattern || '1x24';
+        document.getElementById('m-btl').value = x.btlPerBox;
+        document.getElementById('m-pattern').value = x.pattern;
+        document.getElementById('m-boxplt').value = x.boxPerPallet;
+        document.getElementById('m-speed').value = x.speed;
+        document.getElementById('master-form-title').textContent = '✏️ Edit Master Product';
+        document.getElementById('master-submit-btn').textContent = '💾 Update Master Product';
+        document.getElementById('master-cancel-edit').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit(type) {
+      const today = getTodayDateString();
+      if (type === 'prod') {
+        document.getElementById('p-edit-id').value = '';
+        document.getElementById('p-date').value = today;
+        ['p-plan','p-act','p-target','p-actual','p-remark'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('prod-form-title').textContent = '➕ Add Shift Production Record (Production Log)';
+        document.getElementById('prod-submit-btn').textContent = '+ Save Production Log';
+        document.getElementById('prod-cancel-edit').classList.add('hidden');
+      } else if (type === 'dt') {
+        document.getElementById('d-edit-id').value = '';
+        document.getElementById('d-date').value = today;
+        ['d-start','d-end','d-min','d-desc'].forEach(id => document.getElementById(id).value = '');
+        populateDowntimeDropdowns();
+        document.getElementById('dt-form-title').textContent = '➕ Add Machine Stoppage Record (Downtime Log)';
+        document.getElementById('dt-submit-btn').textContent = '+ Save Downtime';
+        document.getElementById('dt-cancel-edit').classList.add('hidden');
+      } else if (type === 'rej') {
+        document.getElementById('r-edit-id').value = '';
+        document.getElementById('r-date').value = today;
+        ['r-qty','r-note'].forEach(id => document.getElementById(id).value = '');
+        populateRejectDropdowns();
+        document.getElementById('rej-form-title').textContent = '➕ Add Reject & Box-Equivalent Calculation (Reject Log)';
+        document.getElementById('rej-submit-btn').textContent = '+ Save Reject';
+        document.getElementById('rej-cancel-edit').classList.add('hidden');
+      } else if (type === 'master') {
+        document.getElementById('m-edit-id').value = '';
+        ['m-sku','m-customer','m-name','m-size','m-capsize','m-pattern'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('m-boxpack').value = '1x24';
+        document.getElementById('m-btl').value = '24';
+        document.getElementById('m-boxplt').value = '60';
+        document.getElementById('m-speed').value = '48000';
+        document.getElementById('master-form-title').textContent = '➕ Add Master Product (Master Data: Products)';
+        document.getElementById('master-submit-btn').textContent = '+ Save Master Product';
+        document.getElementById('master-cancel-edit').classList.add('hidden');
+      } else if (type === 'wo') {
+        document.getElementById('wo-edit-id').value = '';
+        document.getElementById('wo-issue-date').value = today;
+        document.getElementById('wo-no').value = '';
+        document.getElementById('wo-order-qty').value = '';
+        document.getElementById('wo-plan-qty').value = '';
+        document.getElementById('wo-start-date').value = today;
+        document.getElementById('wo-end-date').value = today;
+        document.getElementById('wo-delivery-date').value = today;
+        populateWODropdowns();
+        const defLine = mdLines[0] || { processCode: '', processName: '' };
+        const defMat = mdMaterials[0] || { matCode: '', matName: '', unit: 'KG' };
+        woDraftLines = [{ processCode: defLine.processCode, processName: defLine.processName }];
+        woDraftMaterials = [{ matCode: defMat.matCode, matName: defMat.matName, qtyUnit: defMat.unit ? `0.00 ${defMat.unit}` : '', processCode: defLine.processCode }];
+        renderWOLineEntryRows();
+        renderWOMaterialEntryRows();
+        document.getElementById('wo-form-title').textContent = '📝 บันทึกข้อมูลใบสั่งผลิต (Create / Edit Work Order)';
+        document.getElementById('wo-submit-btn').textContent = '💾 บันทึก Work Order';
+        document.getElementById('wo-cancel-edit').classList.add('hidden');
+      }
+    }
+
+    function handleSaveProduction(e) {
+      e.preventDefault();
+      const editId = document.getElementById('p-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        wo: document.getElementById('p-wo').value || '-',
+        date: document.getElementById('p-date').value,
+        shift: document.getElementById('p-shift').value,
+        product: document.getElementById('p-product').value,
+        speed: Number(document.getElementById('p-speed').value),
+        planMin: Number(document.getElementById('p-plan').value),
+        actMin: Number(document.getElementById('p-act').value),
+        target: Number(document.getElementById('p-target').value),
+        actual: Number(document.getElementById('p-actual').value),
+        remark: document.getElementById('p-remark').value
+      };
+      prodData = editId ? prodData.map(x => x.id === Number(editId) ? item : x) : [item, ...prodData];
+      persist(true); cancelEdit('prod'); renderAll();
+    }
+
+    function handleSaveDowntime(e) {
+      e.preventDefault();
+      const editId = document.getElementById('d-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        date: document.getElementById('d-date').value,
+        shift: document.getElementById('d-shift').value,
+        category: document.getElementById('d-cat').value,
+        equipment: document.getElementById('d-equipment').value,
+        station: document.getElementById('d-station').value,
+        start: document.getElementById('d-start').value || '-',
+        end: document.getElementById('d-end').value || '-',
+        min: Number(document.getElementById('d-min').value),
+        desc: document.getElementById('d-desc').value
+      };
+      dtData = editId ? dtData.map(x => x.id === Number(editId) ? item : x) : [item, ...dtData];
+      persist(true); cancelEdit('dt'); renderAll();
+    }
+
+    function handleSaveReject(e) {
+      e.preventDefault();
+      const editId = document.getElementById('r-edit-id').value;
+      const typeVal = document.getElementById('r-type').value;
+      // ข้อ 5: หากเลือกเป็น QC Sampling ให้ตัดยอดเป็น Exclude QC Sample อัตโนมัติ
+      const autoExclude = isQCSamplingType(typeVal) ? 'Yes' : 'No';
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        date: document.getElementById('r-date').value,
+        shift: document.getElementById('r-shift').value,
+        type: typeVal,
+        station: document.getElementById('r-station').value,
+        qty: Number(document.getElementById('r-qty').value),
+        exclude: autoExclude,
+        note: document.getElementById('r-note').value
+      };
+      rejData = editId ? rejData.map(x => x.id === Number(editId) ? item : x) : [item, ...rejData];
+      persist(true); cancelEdit('rej'); renderAll();
+    }
+
+    function handleSaveMaster(e) {
+      e.preventDefault();
+      const editId = document.getElementById('m-edit-id').value;
+      const item = {
+        id: editId ? Number(editId) : Date.now(),
+        sku: document.getElementById('m-sku').value.trim(),
+        customer: document.getElementById('m-customer').value.trim(),
+        name: document.getElementById('m-name').value.trim(),
+        size: Number(document.getElementById('m-size').value),
+        capSize: document.getElementById('m-capsize').value.trim(),
+        boxPackPattern: document.getElementById('m-boxpack').value.trim(),
+        btlPerBox: Number(document.getElementById('m-btl').value),
+        pattern: document.getElementById('m-pattern').value.trim(),
+        boxPerPallet: Number(document.getElementById('m-boxplt').value),
+        speed: Number(document.getElementById('m-speed').value)
+      };
+      if (editId) {
+        const oldItem = masterData.find(x => x.id === Number(editId));
+        masterData = masterData.map(x => x.id === Number(editId) ? item : x);
+        if (oldItem && oldItem.name !== item.name) {
+          prodData = prodData.map(p => p.product === oldItem.name ? { ...p, product: item.name, speed: item.speed } : p);
+        }
+      } else {
+        masterData = [item, ...masterData];
+      }
+      persist(true); cancelEdit('master'); renderAll();
+    }
+
+    function delItem(type, id) {
+      if (!confirm('Confirm deletion of this record?')) return;
+      if (type === 'prod') prodData = prodData.filter(x => x.id !== id);
+      if (type === 'dt') dtData = dtData.filter(x => x.id !== id);
+      if (type === 'rej') rejData = rejData.filter(x => x.id !== id);
+      if (type === 'master') masterData = masterData.filter(x => x.id !== id);
+      persist(true); renderAll();
+    }
+
+    function renderTables() {
+      renderCategoryDropdown();
+      populateDowntimeDropdowns();
+      populateRejectDropdowns();
+
+      const sel = document.getElementById('p-product');
+      const curVal = sel.value;
+      sel.innerHTML = masterData.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+      if (curVal && masterData.some(p => p.name === curVal)) sel.value = curVal;
+
+      // ข้อ 6: ตาราง Master Products เรียงคอลัมน์ตามที่กำหนด
+      document.getElementById('master-rows').innerHTML = masterData.map(p => `<tr>
+        <td class="sku-cell">${p.sku}</td>
+        <td>${p.customer}</td>
+        <td>${p.name}</td>
+        <td class="num">${p.size}</td>
+        <td class="center">${p.capSize || '-'}</td>
+        <td class="center">${p.boxPackPattern || '-'}</td>
+        <td class="num">${p.btlPerBox}</td>
+        <td class="center">${p.pattern}</td>
+        <td class="num">${p.boxPerPallet}</td>
+        <td class="num">${p.speed.toLocaleString()}</td>
+        <td class="center hide-on-print"><button class="link-edit" onclick="startEdit('master',${p.id})">Edit</button><button class="link-del" onclick="delItem('master',${p.id})">Delete</button></td>
+      </tr>`).join('');
+
+      document.getElementById('prod-rows').innerHTML = prodData.map(r => {
+        const p = findProduct(r.product);
+        const woText = (r.wo && String(r.wo).trim() !== '') ? r.wo : '-';
+        return `<tr>
+          <td style="white-space:nowrap;">${r.date}</td><td><strong>${r.shift}</strong></td>
+          <td style="white-space:nowrap;font-weight:700;color:#0f172a;">${woText}</td>
+          <td><div class="truncate-name" title="${r.product}">${r.product}</div></td>
+          <td class="num">${r.planMin} / ${r.actMin}</td>
+          <td class="num">${r.target.toLocaleString()}</td>
+          <td class="num" style="color:#2563eb;font-weight:700;">${r.actual.toLocaleString()}</td>
+          <td class="num">${(r.actual / p.boxPerPallet).toFixed(2)}</td>
+          <td style="color:#64748b;">${r.remark || '-'}</td>
+          <td class="center hide-on-print"><button class="link-edit" onclick="startEdit('prod',${r.id})">Edit</button><button class="link-del" onclick="delItem('prod',${r.id})">Delete</button></td>
+        </tr>`;
+      }).join('');
+
+      // ข้อ 4: แสดงแยก Equipment และ Station
+      document.getElementById('dt-rows').innerHTML = dtData.map(r => `<tr>
+        <td style="white-space:nowrap;">${r.date}</td><td><strong>${r.shift}</strong></td><td>${r.category}</td>
+        <td style="font-weight:700;color:#0f172a;">${r.equipment || '-'}</td>
+        <td>${r.station || '-'}</td>
+        <td>${r.desc}</td><td style="white-space:nowrap;color:#64748b;">${r.start} - ${r.end}</td>
+        <td class="num" style="color:#dc2626;font-weight:700;">${r.min}</td>
+        <td class="center hide-on-print"><button class="link-edit" onclick="startEdit('dt',${r.id})">Edit</button><button class="link-del" onclick="delItem('dt',${r.id})">Delete</button></td>
+      </tr>`).join('');
+
+      // ข้อ 5: แสดงสถานะอัตโนมัติของ QC Sampling / Reject
+      document.getElementById('rej-rows').innerHTML = rejData.map(r => {
+        const btlPerBox = getShiftBtlPerBox(r.date, r.shift);
+        const boxEq = r.qty / btlPerBox;
+        const isQC = isQCSamplingType(r.type) || r.exclude === 'Yes';
+        return `<tr>
+          <td style="white-space:nowrap;">${r.date}</td><td><strong>${r.shift}</strong></td><td>${r.type}</td><td>${r.station}</td>
+          <td class="num">${r.qty.toLocaleString()}</td>
+          <td class="num" style="color:${isQC ? '#0284c7' : '#dc2626'};font-weight:700;">${boxEq.toFixed(2)}</td>
+          <td class="center">${isQC ? '<span class="badge-qc">QC Sample (Excl.)</span>' : '<span class="badge-rej">Reject</span>'}</td>
+          <td style="color:#64748b;">${r.note || '-'}</td>
+          <td class="center hide-on-print"><button class="link-edit" onclick="startEdit('rej',${r.id})">Edit</button><button class="link-del" onclick="delItem('rej',${r.id})">Delete</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ==================== DASHBOARD METRICS (ข้อ 1: สูตรใหม่) ====================
+    function computeShiftMetrics(date, shift) {
+      const pList = prodData.filter(x => x.date === date && x.shift === shift);
+      const dList = dtData.filter(x => x.date === date && x.shift === shift).sort((a, b) => b.min - a.min);
+      const rList = rejData.filter(x => x.date === date && x.shift === shift);
+      const woList = [...new Set(pList.map(x => (x.wo || '-').trim()).filter(w => w && w !== '-'))];
+      const workOrder = woList.length ? woList.join(', ') : (pList[0]?.wo || '-');
+      const prodName = pList[0]?.product || "No production record for selected shift";
+      const pMeta = findProduct(prodName);
+      const planMin = pList.reduce((s, x) => s + Number(x.planMin || 0), 0);
+      const actMin = pList.reduce((s, x) => s + Number(x.actMin || 0), 0);
+      const target = pList.reduce((s, x) => s + Number(x.target || 0), 0);
+      const actual = pList.reduce((s, x) => s + Number(x.actual || 0), 0);
+      const pallet = actual / pMeta.boxPerPallet;
+
+      const rejBtl = rList.filter(x => !(isQCSamplingType(x.type) || x.exclude === 'Yes')).reduce((s, x) => s + Number(x.qty || 0), 0);
+      const rejBox = rejBtl / pMeta.btlPerBox;
+      const qcBtl = rList.filter(x => (isQCSamplingType(x.type) || x.exclude === 'Yes')).reduce((s, x) => s + Number(x.qty || 0), 0);
+      const qcBox = qcBtl / pMeta.btlPerBox;
+      const totalDt = dList.reduce((s, x) => s + Number(x.min || 0), 0);
+
+      // ข้อ 1:
+      // 1) Availability = (Plan time - Downtime) / Plan Time
+      const netRunMin = Math.max(0, planMin - totalDt);
+      const avail = planMin > 0 ? netRunMin / planMin : 0;
+
+      // 2) Performance = Actual FG / Target FG
+      const perf = target > 0 ? actual / target : 0;
+
+      // 3) Quality = (Actual FG - Reject Box) / Actual FG
+      const goodBox = Math.max(0, actual - rejBox);
+      const qual = actual > 0 ? goodBox / actual : 0;
+
+      const oee = avail * perf * qual;
+      return {
+        pList, dList, rList, workOrder, prodName, pMeta,
+        planMin, actMin, netRunMin, target, actual, pallet,
+        rejBtl, rejBox, qcBtl, qcBox, totalDt,
+        avail, perf, qual, goodBox, oee
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(240, rect.width || canvas.parentElement.clientWidth || 300);
+      const h = Math.max(150, rect.height || canvas.parentElement.clientHeight || 200);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawOEEBarChart(a, p, q, oee) {
+      const canvas = document.getElementById('chartOEE');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const oeeVal = Number(oee.toFixed(1));
+      const pct = Math.max(0, Math.min(100, oeeVal));
+      const lossPct = Number(Math.max(0, 100 - pct).toFixed(1));
+
+      const padY = 14;
+      const availH = Math.max(90, h - padY * 2);
+      const radius = Math.max(36, Math.min(w * 0.24, availH * 0.44));
+      const lineW = Math.max(12, Math.min(20, radius * 0.28));
+      const cx = Math.min(w * 0.34, radius + 36);
+      const cy = h / 2;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+
+      if (pct > 0) {
+        const startAngle = -Math.PI / 2;
+        const endAngle = startAngle + (pct / 100) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = lineW;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold ${Math.max(15, Math.min(22, Math.round(radius * 0.33)))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(oeeVal.toFixed(1) + '%', cx, cy - 6);
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('OEE', cx, cy + 13);
+
+      const infoX = Math.max(cx + radius + lineW + 28, w * 0.54);
+      if (infoX < w - 90) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('OEE Breakdown', infoX, cy - 36);
+
+        ctx.fillStyle = '#d97706';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`● OEE: ${oeeVal.toFixed(1)}%`, infoX, cy - 14);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(`○ Loss: ${lossPct.toFixed(1)}%`, infoX, cy + 5);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(`A: ${a.toFixed(1)}%  |  P: ${p.toFixed(1)}%  |  Q: ${q.toFixed(2)}%`, infoX, cy + 28);
+      }
+    }
+
+    function drawDowntimePareto(dList) {
+      const canvas = document.getElementById('chartDowntimePareto');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const group = {};
+      dList.forEach(d => {
+        const key = (d.station || d.equipment || 'Unspecified Station').trim();
+        group[key] = (group[key] || 0) + Number(d.min || 0);
+      });
+      const sorted = Object.entries(group)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (!sorted.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No downtime records for selected shift', w / 2, h / 2);
+        return;
+      }
+
+      const total = sorted.reduce((s, [, v]) => s + v, 0);
+      let cum = 0;
+      const items = sorted.map(([label, val]) => {
+        cum += val;
+        return {
+          label,
+          val,
+          cumPct: total > 0 ? (cum / total) * 100 : 0
+        };
+      });
+
+      const padL = 42, padR = 44, padT = 26, padB = 56;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxBar = Math.max(10, Math.ceil((items[0].val * 1.15) / 5) * 5);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '10px sans-serif';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round((maxBar / 4) * g) + 'm', padL - 6, y + 3);
+
+        ctx.fillStyle = '#d97706';
+        ctx.textAlign = 'left';
+        ctx.fillText((g * 25) + '%', w - padR + 6, y + 3);
+      }
+
+      const y80 = padT + plotH - 0.8 * plotH;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y80);
+      ctx.lineTo(w - padR, y80);
+      ctx.stroke();
+      ctx.restore();
+
+      const slotW = plotW / items.length;
+      const barW = Math.min(48, Math.max(18, slotW * 0.52));
+      const linePoints = [];
+
+      items.forEach((it, idx) => {
+        const barH = Math.max(0, (it.val / maxBar) * plotH);
+        const cx = padL + idx * slotW + slotW / 2;
+        const x = cx - barW / 2;
+        const y = padT + plotH - barH;
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [5, 5, 0, 0]) : ctx.rect(x, y, barW, barH);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(it.val % 1 === 0 ? `${it.val}m` : `${it.val.toFixed(1)}m`, cx, y - 5);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '10px sans-serif';
+        const shortLabel = it.label.replace(' / ', '/');
+        const maxChars = Math.max(8, Math.floor(slotW / 5.5));
+        if (shortLabel.length <= maxChars) {
+          ctx.fillText(shortLabel, cx, padT + plotH + 14);
+        } else {
+          const words = shortLabel.split(' ');
+          let line1 = '';
+          let line2 = '';
+          words.forEach(word => {
+            if ((line1 + ' ' + word).trim().length <= maxChars && !line2) {
+              line1 = (line1 + ' ' + word).trim();
+            } else {
+              line2 = (line2 + ' ' + word).trim();
+            }
+          });
+          if (!line1) {
+            line1 = shortLabel.slice(0, maxChars);
+            line2 = shortLabel.slice(maxChars);
+          }
+          if (line2.length > maxChars) line2 = line2.slice(0, maxChars - 1) + '…';
+          ctx.fillText(line1, cx, padT + plotH + 14);
+          ctx.fillText(line2, cx, padT + plotH + 26);
+        }
+
+        const lineY = padT + plotH - (it.cumPct / 100) * plotH;
+        linePoints.push({ x: cx, y: lineY, pct: it.cumPct });
+      });
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      linePoints.forEach((pt, i) => {
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      linePoints.forEach(pt => {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        const offsetY = pt.y < padT + 14 ? 13 : -7;
+        ctx.fillText(Math.round(pt.pct) + '%', pt.x, pt.y + offsetY);
+      });
+    }
+
+    function formatDateYYYYMMMDD(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return '-';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const [y, m, d] = parts;
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const mIdx = parseInt(m, 10) - 1;
+      const mmm = months[mIdx] || m;
+      const dd = String(d).padStart(2, '0');
+      return `${y}-${mmm}-${dd}`;
+    }
+
+    function renderDashboard() {
+      const date = document.getElementById('filter-date').value;
+      const shift = document.getElementById('filter-shift').value;
+      const isoEl = document.getElementById('filter-date-iso');
+      if (isoEl) isoEl.textContent = formatDateYYYYMMMDD(date);
+      const m = computeShiftMetrics(date, shift);
+
+      document.getElementById('dash-wo-val').textContent = m.workOrder || '-';
+      document.getElementById('dash-wo-sub').textContent = m.pList.length ? `Shift: ${shift}` : 'No production record';
+      const prodTitleEl = document.getElementById('dash-prod-title');
+      prodTitleEl.textContent = m.prodName;
+      prodTitleEl.title = m.prodName;
+      document.getElementById('dash-prod-meta').textContent = m.pList.length
+        ? `${m.pMeta.btlPerBox} bottles/box • ${m.pMeta.boxPerPallet} box/pallet • ${m.pMeta.speed.toLocaleString()} BPH` : "-";
+      document.getElementById('stat-target').textContent = m.target.toLocaleString();
+      document.getElementById('stat-actual').textContent = m.actual.toLocaleString();
+      document.getElementById('stat-pallet').textContent = `${m.pallet.toFixed(2)} PALLET`;
+
+      const achieve = m.target > 0 ? Math.min(1, m.actual / m.target) * 100 : 0;
+      document.getElementById('stat-achieve').textContent = `${achieve.toFixed(1)}%`;
+      document.getElementById('stat-dev').textContent = `DEV: ${Math.abs(m.target - m.actual).toLocaleString()} BOX`;
+      document.getElementById('stat-reject-box').textContent = m.rejBox.toFixed(2);
+      document.getElementById('stat-reject-btl').textContent = `${m.rejBtl.toLocaleString()} bottles (QC excl.)`;
+      document.getElementById('stat-qc-box').textContent = m.qcBox.toFixed(2);
+      document.getElementById('stat-qc-btl').textContent = `${m.qcBtl.toLocaleString()} bottles (QC sample)`;
+      document.getElementById('stat-minutes').textContent = `Plan: ${m.planMin} | DT: ${m.totalDt.toFixed(1)} | Net: ${m.netRunMin.toFixed(1)} min`;
+      document.getElementById('stat-total-dt').textContent = `${m.totalDt.toFixed(1)} MIN`;
+
+      // แสดงค่าตามสูตรใหม่ ข้อ 1
+      document.getElementById('val-avail').textContent = `${(m.avail * 100).toFixed(1)}%`;
+      document.getElementById('note-avail').textContent = `(${m.planMin} - ${m.totalDt.toFixed(1)}) / ${m.planMin} min`;
+
+      document.getElementById('val-perf').textContent = `${(m.perf * 100).toFixed(1)}%`;
+      document.getElementById('note-perf').textContent = `${m.actual.toLocaleString()} / ${m.target.toLocaleString()} boxes`;
+
+      document.getElementById('val-qual').textContent = `${(m.qual * 100).toFixed(2)}%`;
+      document.getElementById('note-qual').textContent = `(${m.actual.toLocaleString()} - ${m.rejBox.toFixed(2)}) / ${m.actual.toLocaleString()} boxes`;
+
+      document.getElementById('val-oee').textContent = `${(m.oee * 100).toFixed(1)}%`;
+      document.getElementById('note-loss').textContent = `Loss: ${((1 - m.oee) * 100).toFixed(1)}%`;
+
+      let cum = 0;
+      document.getElementById('dash-losses-rows').innerHTML = m.dList.length ? m.dList.map((d, i) => {
+        cum += d.min;
+        return `<tr>
+          <td>${i + 1}</td>
+          <td style="font-weight:700;">${d.equipment || '-'}</td>
+          <td>${d.station || '-'}</td>
+          <td>${d.desc}</td>
+          <td>${d.category}</td>
+          <td class="num" style="color:#dc2626;font-weight:700;">${d.min.toFixed(1)}</td>
+          <td class="num">${m.totalDt > 0 ? ((d.min / m.totalDt) * 100).toFixed(1) : 0}%</td>
+          <td class="num">${m.totalDt > 0 ? ((cum / m.totalDt) * 100).toFixed(1) : 0}%</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="8" class="center" style="color:#94a3b8;padding:20px;">No downtime records for selected shift</td></tr>`;
+
+      drawOEEBarChart(m.avail * 100, m.perf * 100, m.qual * 100, m.oee * 100);
+      drawDowntimePareto(m.dList);
+    }
+
+    // ==================== EXPORT EXCEL (.XLSX) & PDF (ข้อ 8 & 9) ====================
+    function buildExcelSheetFromAOA(aoa, colWidths = []) {
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+
+      const titleStyle = {
+        font: { bold: true, sz: 13, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "0F172A" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+      const subTitleStyle = {
+        font: { bold: true, sz: 10, color: { rgb: "FBBF24" } },
+        fill: { fgColor: { rgb: "1E293B" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+      const sectionHeaderStyle = {
+        font: { bold: true, sz: 11, color: { rgb: "0F172A" } },
+        fill: { fgColor: { rgb: "E2E8F0" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+      const tableHeaderStyle = {
+        font: { bold: true, sz: 10, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1E293B" } },
+        border: {
+          top: { style: "thin", color: { rgb: "CBD5E1" } },
+          bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+          left: { style: "thin", color: { rgb: "CBD5E1" } },
+          right: { style: "thin", color: { rgb: "CBD5E1" } }
+        },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true }
+      };
+      const dataCellStyle = (isEven) => ({
+        font: { sz: 10, color: { rgb: "1E293B" } },
+        fill: { fgColor: { rgb: isEven ? "F8FAFC" : "FFFFFF" } },
+        border: {
+          top: { style: "thin", color: { rgb: "E2E8F0" } },
+          bottom: { style: "thin", color: { rgb: "E2E8F0" } },
+          left: { style: "thin", color: { rgb: "E2E8F0" } },
+          right: { style: "thin", color: { rgb: "E2E8F0" } }
+        },
+        alignment: { vertical: "center", wrapText: true }
+      });
+
+      let inTable = false;
+      let tableRowIdx = 0;
+
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        const rowVals = aoa[R] || [];
+        const nonEmptyCount = rowVals.filter(v => v !== '' && v !== null && v !== undefined).length;
+        const firstVal = String(rowVals[0] ?? '');
+
+        if (R === 0) {
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const ref = XLSX.utils.encode_cell({ r: R, c: C });
+            if (!ws[ref]) ws[ref] = { v: '', t: 's' };
+            ws[ref].s = titleStyle;
+          }
+          continue;
+        }
+        if (R === 1) {
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const ref = XLSX.utils.encode_cell({ r: R, c: C });
+            if (!ws[ref]) ws[ref] = { v: '', t: 's' };
+            ws[ref].s = subTitleStyle;
+          }
+          continue;
+        }
+
+        if (nonEmptyCount === 0) {
+          inTable = false;
+          tableRowIdx = 0;
+          continue;
+        }
+
+        if (firstVal.startsWith('[')) {
+          inTable = false;
+          tableRowIdx = 0;
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const ref = XLSX.utils.encode_cell({ r: R, c: C });
+            if (!ws[ref]) ws[ref] = { v: '', t: 's' };
+            ws[ref].s = sectionHeaderStyle;
+          }
+          continue;
+        }
+
+        if (!inTable) {
+          inTable = true;
+          tableRowIdx = 0;
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const ref = XLSX.utils.encode_cell({ r: R, c: C });
+            if (ws[ref] && ws[ref].v !== '') {
+              ws[ref].s = tableHeaderStyle;
+            }
+          }
+        } else {
+          tableRowIdx++;
+          for (let C = range.s.c; C <= range.e.c; ++C) {
+            const ref = XLSX.utils.encode_cell({ r: R, c: C });
+            if (ws[ref]) {
+              const st = dataCellStyle(tableRowIdx % 2 === 0);
+              if (typeof ws[ref].v === 'number') {
+                st.alignment.horizontal = 'right';
+              }
+              ws[ref].s = st;
+            }
+          }
+        }
+      }
+
+      ws['!cols'] = colWidths.map(w => ({ wch: w }));
+      ws['!rows'] = [{ hpt: 26 }, { hpt: 20 }];
+      return ws;
+    }
+
+    function exportCurrentTabExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('กำลังโหลดไลบรารี Excel กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const headerBanner = [
+        [`THC 宏全國際集團 • PRODUCTION RECORD & OEE SYSTEM (${docCode})`],
+        [`Exported At: ${formatDateYYYYMMMDD(dateTag)} | Tab: ${activeTabName.toUpperCase()}`],
+        []
+      ];
+
+      let filename = `THC_Export_${activeTabName}_${dateTag}.xlsx`;
+
+      if (activeTabName === 'dashboard') {
+        const date = document.getElementById('filter-date').value;
+        const shift = document.getElementById('filter-shift').value;
+        const m = computeShiftMetrics(date, shift);
+        const aoa = [
+          ...headerBanner,
+          ['[SHIFT KPI & OEE SUMMARY]'],
+          ['Date', 'Shift', 'Work Order No.', 'Product Name', 'Target (Box)', 'Actual FG (Box)', 'Actual Pallet', 'Reject (Box)', 'QC Sampling (Box)', 'Plan (Min)', 'Downtime (Min)', 'Availability (%)', 'Performance (%)', 'Quality (%)', 'OEE (%)'],
+          [formatDateYYYYMMMDD(date), shift, m.workOrder, m.prodName, m.target, m.actual, Number(m.pallet.toFixed(2)), Number(m.rejBox.toFixed(2)), Number(m.qcBox.toFixed(2)), m.planMin, Number(m.totalDt.toFixed(1)), Number((m.avail * 100).toFixed(1)), Number((m.perf * 100).toFixed(1)), Number((m.qual * 100).toFixed(2)), Number((m.oee * 100).toFixed(1))],
+          [],
+          ['[SIX BIG LOSSES ANALYSIS]'],
+          ['No.', 'Equipment', 'Station', 'Description', 'Loss Category', 'Downtime (min)', '% of Total', 'Cumulative %']
+        ];
+        let cum = 0;
+        m.dList.forEach((d, i) => {
+          cum += d.min;
+          aoa.push([
+            i + 1,
+            d.equipment || '-',
+            d.station || '-',
+            d.desc,
+            d.category,
+            Number(d.min.toFixed(1)),
+            m.totalDt > 0 ? Number(((d.min / m.totalDt) * 100).toFixed(1)) : 0,
+            m.totalDt > 0 ? Number(((cum / m.totalDt) * 100).toFixed(1)) : 0
+          ]);
+        });
+        const ws = buildExcelSheetFromAOA(aoa, [14, 18, 24, 34, 26, 16, 14, 16, 16, 12, 14, 16, 16, 14, 12]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Dashboard_OEE');
+        filename = `Dashboard_OEE_${date}_${shift}.xlsx`;
+
+      } else if (activeTabName === 'woview' || activeTabName === 'woentry') {
+        const sel = document.getElementById('wo-view-select');
+        const wo = woData.find(w => String(w.id) === String(sel?.value)) || woData[0];
+        if (!wo) {
+          alert('ไม่มีข้อมูล Work Order สำหรับ Export');
+          return;
+        }
+        const bal = getWorkOrderBalance(wo);
+        const aoa = [
+          ...headerBanner,
+          ['[1. รายละเอียดคำสั่งผลิต (WORK ORDER DETAILS)]'],
+          ['วันที่ออกเอกสาร', 'WO No.', 'รหัสลูกค้า', 'รหัสสินค้า (Product Code)', 'ชื่อสินค้า', 'สเปคสินค้า', 'จำนวนสั่งซื้อ (กล่อง)', 'จำนวนที่จะผลิต (กล่อง)', 'ผลิตสะสม (กล่อง)', 'คงเหลือต้องผลิต (กล่อง)', 'วันที่เริ่มผลิต', 'วันที่ผลิตเสร็จ', 'วันกำหนดส่งของ'],
+          [formatDateYYYYMMMDD(wo.issueDate), wo.woNo, getCustomerDisplay(wo.customer), wo.sku, wo.productName, wo.spec, wo.orderQty, wo.planQty, bal.produced, Math.max(0, bal.remaining), formatDateYYYYMMMDD(wo.startDate), formatDateYYYYMMMDD(wo.endDate), formatDateYYYYMMMDD(wo.deliveryDate)],
+          [],
+          ['[2. รายละเอียดไลน์การผลิต (PRODUCTION LINE)]'],
+          ['รหัสกระบวนการผลิต', 'ชื่อกระบวนการผลิต'],
+          ...(wo.lines || []).map(l => [l.processCode, l.processName]),
+          [],
+          ['[3. รายละเอียดวัตถุดิบที่ใช้ (MATERIALS / BOM)]'],
+          ['รหัสวัตถุดิบ', 'ชื่อวัตถุดิบ', 'จำนวน / หน่วย', 'รหัสกระบวนการผลิตที่ใช้งาน'],
+          ...(wo.materials || []).map(m => [m.matCode, m.matName, m.qtyUnit, m.processCode]),
+          [],
+          ['[4. รายการตัดยอดผลิตจริงจากกะการผลิต (SHIFT DEDUCTION LOG)]'],
+          ['วันที่ผลิต', 'กะ (Shift)', 'สินค้า', 'เป้าหมายกะ (Box)', 'ผลิตได้จริง (Box)', 'ยอดผลิตสะสม (Box)', 'ยอดคงเหลือ (Box)', 'หมายเหตุ']
+        ];
+        let run = 0;
+        bal.matchedShifts.forEach(s => {
+          run += Number(s.actual || 0);
+          aoa.push([formatDateYYYYMMMDD(s.date), s.shift, s.product, s.target, s.actual, run, Math.max(0, bal.planQty - run), s.remark || '-']);
+        });
+        const ws = buildExcelSheetFromAOA(aoa, [18, 22, 26, 36, 20, 18, 18, 20, 18, 18, 16, 16, 16]);
+        XLSX.utils.book_append_sheet(wb, ws, wo.woNo.slice(0, 31));
+        filename = `WorkOrder_${wo.woNo}_${dateTag}.xlsx`;
+
+      } else if (activeTabName === 'production') {
+        const aoa = [
+          ...headerBanner,
+          ['[PRODUCTION LOG]'],
+          ['Date', 'Shift', 'Work Order No.', 'Product Name', 'Speed (BPH)', 'Plan (Min)', 'Actual (Min)', 'Target FG (Box)', 'Actual FG (Box)', 'Actual Pallet', 'Remark'],
+          ...prodData.map(r => {
+            const p = findProduct(r.product);
+            return [r.date, r.shift, r.wo || '-', r.product, r.speed, r.planMin, r.actMin, r.target, r.actual, Number((r.actual / p.boxPerPallet).toFixed(2)), r.remark || '-'];
+          })
+        ];
+        const ws = buildExcelSheetFromAOA(aoa, [14, 10, 18, 42, 14, 12, 12, 16, 16, 14, 28]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Production_Log');
+        filename = `Production_Log_${dateTag}.xlsx`;
+
+      } else if (activeTabName === 'downtime') {
+        const aoa = [
+          ...headerBanner,
+          ['[DOWNTIME LOG]'],
+          ['Date', 'Shift', 'Six Big Loss Category', 'Equipment', 'Station', 'Problem / Stoppage Description', 'Start Time', 'End Time', 'Downtime (Min)'],
+          ...dtData.map(r => [r.date, r.shift, r.category, r.equipment || '-', r.station || '-', r.desc, r.start, r.end, r.min])
+        ];
+        const ws = buildExcelSheetFromAOA(aoa, [14, 10, 28, 22, 26, 36, 12, 12, 16]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Downtime_Log');
+        filename = `Downtime_Log_${dateTag}.xlsx`;
+
+      } else if (activeTabName === 'reject') {
+        const aoa = [
+          ...headerBanner,
+          ['[REJECT & QC SAMPLING LOG]'],
+          ['Date', 'Shift', 'Reject Type / Defect', 'Station', 'Qty (Bottles)', 'Reject / QC (Box)', 'Classification', 'Note'],
+          ...rejData.map(r => {
+            const btlPerBox = getShiftBtlPerBox(r.date, r.shift);
+            const isQC = isQCSamplingType(r.type) || r.exclude === 'Yes';
+            return [r.date, r.shift, r.type, r.station, r.qty, Number((r.qty / btlPerBox).toFixed(2)), isQC ? 'QC Sample (Excl.)' : 'Reject', r.note || '-'];
+          })
+        ];
+        const ws = buildExcelSheetFromAOA(aoa, [14, 10, 26, 26, 16, 18, 20, 28]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Reject_Log');
+        filename = `Reject_Log_${dateTag}.xlsx`;
+
+      } else if (activeTabName === 'master') {
+        const aoa = [
+          ...headerBanner,
+          ['[MASTER PRODUCTS]'],
+          ['Product Code', 'Customer Code', 'Product Name', 'Bottle Size (ml)', 'Cap Size', 'Box Packing Pattern', 'Bottle / Box', 'Pallet Pattern', 'Box / Pallet', 'Speed (BPH)'],
+          ...masterData.map(p => [p.sku, p.customer, p.name, p.size, p.capSize || '-', p.boxPackPattern || '-', p.btlPerBox, p.pattern, p.boxPerPallet, p.speed])
+        ];
+        const ws = buildExcelSheetFromAOA(aoa, [18, 16, 44, 16, 14, 20, 14, 16, 14, 16]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Master_Products');
+        filename = `Master_Products_${dateTag}.xlsx`;
+
+      } else if (activeTabName === 'masterdata') {
+        const wsCust = buildExcelSheetFromAOA([
+          ...headerBanner,
+          ['[MASTER DATA: CUSTOMERS]'],
+          ['Customer Code', 'Customer Name'],
+          ...mdCustomers.map(c => [c.code, c.name])
+        ], [20, 40]);
+        XLSX.utils.book_append_sheet(wb, wsCust, 'Customers');
+
+        const wsLines = buildExcelSheetFromAOA([
+          ...headerBanner,
+          ['[MASTER DATA: PROCESS LINES]'],
+          ['Process Code', 'Process Name'],
+          ...mdLines.map(l => [l.processCode, l.processName])
+        ], [22, 42]);
+        XLSX.utils.book_append_sheet(wb, wsLines, 'Process_Lines');
+
+        const wsMats = buildExcelSheetFromAOA([
+          ...headerBanner,
+          ['[MASTER DATA: MATERIALS]'],
+          ['Material Code', 'Material Name', 'Default Unit'],
+          ...mdMaterials.map(m => [m.matCode, m.matName, m.unit || '-'])
+        ], [20, 48, 16]);
+        XLSX.utils.book_append_sheet(wb, wsMats, 'Materials');
+
+        const wsEq = buildExcelSheetFromAOA([
+          ...headerBanner,
+          ['[MASTER DATA: EQUIPMENT & STATION]'],
+          ['Equipment', 'Station'],
+          ...mdEquipment.map(e => [e.equipment, e.station])
+        ], [28, 36]);
+        XLSX.utils.book_append_sheet(wb, wsEq, 'Equipment_Station');
+
+        const wsRej = buildExcelSheetFromAOA([
+          ...headerBanner,
+          ['[MASTER DATA: REJECT TYPES]'],
+          ['Reject Type / Defect', 'Default Station', 'Auto Classification'],
+          ...mdRejectTypes.map(r => [r.type, r.defaultStation || '-', isQCSamplingType(r.type) ? 'Exclude QC Sample' : 'Reject'])
+        ], [30, 30, 22]);
+        XLSX.utils.book_append_sheet(wb, wsRej, 'Reject_Types');
+
+        filename = `Master_Data_${dateTag}.xlsx`;
+      }
+
+      XLSX.writeFile(wb, filename);
+    }
+
+    function exportCurrentTabPDF() {
+      if (activeTabName === 'dashboard') renderDashboard();
+      if (activeTabName === 'woview') renderWorkOrderView();
+      setTimeout(() => {
+        window.print();
+      }, 120);
+    }
+
+    // ==================== JSON EXPORT / IMPORT ====================
+    function getFullStructuredPayload() {
+      const selDate = document.getElementById('filter-date').value;
+      const selShift = document.getElementById('filter-shift').value;
+      const m = computeShiftMetrics(selDate, selShift);
+      return {
+        system: "THC Beverage Production Record & OEE System",
+        documentCode: docCode,
+        exportedAt: new Date().toISOString(),
+        selectedFilter: { date: selDate, shift: selShift },
+        dashboardSummary: {
+          workOrder: m.workOrder, product: m.prodName, targetBox: m.target, actualBox: m.actual,
+          actualPallet: Number(m.pallet.toFixed(4)), rejectBoxEq: Number(m.rejBox.toFixed(4)),
+          rejectBottlesExcludedQC: m.rejBtl,
+          qcSamplingBoxEq: Number(m.qcBox.toFixed(4)),
+          qcSamplingBottles: m.qcBtl, planningMin: m.planMin, actualMin: m.actMin,
+          totalDowntimeMin: m.totalDt, availabilityPct: Number((m.avail * 100).toFixed(2)),
+          performancePct: Number((m.perf * 100).toFixed(2)), qualityPct: Number((m.qual * 100).toFixed(2)),
+          oeePct: Number((m.oee * 100).toFixed(2))
+        },
+        tables: {
+          Production_Log: prodData.map(r => {
+            const meta = findProduct(r.product);
+            return { ...r, bottlesPerBox: meta.btlPerBox, boxesPerPallet: meta.boxPerPallet, actualPallet: Number((r.actual / meta.boxPerPallet).toFixed(4)) };
+          }),
+          Downtime_Log: dtData,
+          Reject_Log: rejData.map(r => {
+            const btlPerBox = getShiftBtlPerBox(r.date, r.shift);
+            const isQC = isQCSamplingType(r.type) || r.exclude === 'Yes';
+            return { ...r, rejectBoxEq: isQC ? 0 : Number((r.qty / btlPerBox).toFixed(4)) };
+          }),
+          Master_Product: masterData,
+          Loss_Categories: lossCategories,
+          Work_Orders: woData,
+          Master_Data: {
+            Customers: mdCustomers,
+            Process_Lines: mdLines,
+            Materials: mdMaterials,
+            Equipment_Station: mdEquipment,
+            Reject_Types: mdRejectTypes
+          }
+        }
+      };
+    }
+
+    function exportStructuredJSON() {
+      const blob = new Blob([JSON.stringify(getFullStructuredPayload(), null, 2)], { type: 'application/json;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Beverage_Production_Structure_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importStructuredJSON(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const json = JSON.parse(e.target.result);
+          const tbl = json.tables || json;
+          if (!Array.isArray(tbl.Production_Log) || !Array.isArray(tbl.Downtime_Log) || !Array.isArray(tbl.Reject_Log)) {
+            alert('Invalid JSON file structure.'); return;
+          }
+          prodData = tbl.Production_Log; dtData = tbl.Downtime_Log; rejData = tbl.Reject_Log;
+          if (Array.isArray(tbl.Master_Product)) masterData = tbl.Master_Product.map((m, idx) => ({ id: m.id || Date.now() + idx, ...m }));
+          if (Array.isArray(tbl.Loss_Categories) && tbl.Loss_Categories.length) lossCategories = tbl.Loss_Categories;
+          if (Array.isArray(tbl.Work_Orders)) woData = tbl.Work_Orders;
+          if (tbl.Master_Data) {
+            if (Array.isArray(tbl.Master_Data.Customers)) mdCustomers = tbl.Master_Data.Customers;
+            if (Array.isArray(tbl.Master_Data.Process_Lines)) mdLines = tbl.Master_Data.Process_Lines;
+            if (Array.isArray(tbl.Master_Data.Materials)) mdMaterials = tbl.Master_Data.Materials;
+            if (Array.isArray(tbl.Master_Data.Equipment_Station)) mdEquipment = tbl.Master_Data.Equipment_Station;
+            if (Array.isArray(tbl.Master_Data.Reject_Types)) mdRejectTypes = tbl.Master_Data.Reject_Types;
+          }
+          if (json.documentCode) { docCode = String(json.documentCode); localStorage.setItem('bev_v9_doc_code', docCode); renderDocCode(); }
+          syncCategoriesFromDtData();
+          if (json.selectedFilter?.date) document.getElementById('filter-date').value = json.selectedFilter.date;
+          if (json.selectedFilter?.shift) document.getElementById('filter-shift').value = json.selectedFilter.shift;
+          persist(true); renderAll(); alert('Data imported successfully.');
+        } catch { alert('Unable to read JSON file.'); }
+      };
+      reader.readAsText(file); event.target.value = '';
+    }
+
+    function renderAll() {
+      renderDocCode();
+      syncWODatalist();
+      renderMasterDataAll();
+      renderTables();
+      renderDashboard();
+      renderWorkOrderView();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-dashboard').classList.contains('hidden')) {
+        renderDashboard();
+      }
+    });
+
+    window.onload = async () => {
+      applyCurrentDates();
+      renderAll();
+      if (getCloudUrl()) {
+        await syncFromCloud(true);
+      } else {
+        updateCloudBadge('☁️ Cloud Sync: Click "Sync" to add URL', '#94a3b8');
+      }
+    };
+  </script>
+</body>
+</html>
